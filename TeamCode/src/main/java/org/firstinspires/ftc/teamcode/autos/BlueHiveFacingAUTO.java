@@ -77,9 +77,9 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
                 )
         );//The robot finishes intaking its first set of pollen here
 
-        Vector2d intakePosOneClose = new Vector2d(-61.194, 69.9051);
+        Vector2d intakePosOneClose = new Vector2d(-61.194, 70.9051);
         TrajectoryActionBuilder goToIntakeOneClose = drive.actionBuilder(drive.localizer.getPose())
-                .strafeToLinearHeading(intakePosOneClose, Math.toRadians(90.555))
+                .strafeToLinearHeading(intakePosOneClose, Math.toRadians(93.555))
                 .waitSeconds(0.1);
 
         //The robot moves from its current position to the target coordinates
@@ -91,15 +91,25 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
                         new SleepAction(0.0)
                 )
         );//The robot finishes intaking its first set of pollen here
-
+        Vector2d shootPositionEnd = new Vector2d(63.0476, 35.1774);
+        TrajectoryActionBuilder goToShootEnd = drive.actionBuilder(drive.localizer.getPose())
+                .strafeToLinearHeading(shootPositionEnd, Math.toRadians(24.8016))
+//                .splineTo(shootPositionEnd, Math.toRadians(24.8016))
+                .waitSeconds(0.1);
+        // -40.5093, 12.2717, -179.7521
         Actions.runBlocking(
                 new SequentialAction(
-                        goToIntakeOne.build(),
-                        new SleepAction(0.1)
+                        goToShootEnd.build(),
+                        new SleepAction(0.3),
+                        new Robot.shootBall(), // Three balls are all shot at once
+                        new SleepAction(0.1),
+                        new Robot.shootBall(), // Three balls are all shot at once
+                        new SleepAction(0.75)
+//                        new SleepAction(0.1)
                 )
-        );//The robot finishes intaking its first set of pollen here
+        ); //Robot finishes its first cycle of shooting pollen
 
-        Vector2d parkPose = new Vector2d(37.743, 59.6567);
+        Vector2d parkPose = new Vector2d(37.743, 55.6567);
         TrajectoryActionBuilder goToParkPose = drive.actionBuilder(drive.localizer.getPose())
                 .strafeToLinearHeading(parkPose, Math.toRadians(1.5956))
                 .waitSeconds(0.25);

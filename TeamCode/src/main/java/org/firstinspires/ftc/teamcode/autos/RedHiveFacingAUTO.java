@@ -48,10 +48,9 @@ public class RedHiveFacingAUTO extends LinearOpMode {
         waitForStart();
 
         if (isStopRequested()) return;
-
-//        Vector2d shootPositionStart = new Vector2d( -50.5409, 19.3727);
-//       TrajectoryActionBuilder goToShootStart = drive.actionBuilder(drive.localizer.getPose())
-//                .strafeToLinearHeading(shootPositionStart, Math.toRadians(154.86))
+//        Vector2d shootPositionEnd = new Vector2d( -50.5409, 19.3727);
+//        TrajectoryActionBuilder goToShootEnd = drive.actionBuilder(drive.localizer.getPose())
+//                .strafeToLinearHeading(shootPositionEnd, Math.toRadians(154.86))
 //                .waitSeconds(0.1);
         // -40.5093, 12.2717, -179.7521
         Actions.runBlocking(
@@ -86,9 +85,6 @@ public class RedHiveFacingAUTO extends LinearOpMode {
         TrajectoryActionBuilder goToIntakeOneClose = drive.actionBuilder(drive.localizer.getPose())
                 .strafeToLinearHeading(intakePosOneClose, Math.toRadians(-92.555))
                 .waitSeconds(0.1);
-//        TrajectoryActionBuilder goToIntakeOneClose = drive.actionBuilder(drive.localizer.getPose())
-//                .lineToYLinearHeading(-65.9051, -90.555)
-//                .waitSeconds(0.1); // First set of artifacts intaked
 
         //The robot moves from its current position to the target coordinates
         Actions.runBlocking(
@@ -100,16 +96,38 @@ public class RedHiveFacingAUTO extends LinearOpMode {
                 )
         );//The robot finishes intaking its first set of pollen here
 
+//        Vector2d UnintakePosOne = new Vector2d(50.0243, -48.4802);
+//        TrajectoryActionBuilder goToUnintakeOne = drive.actionBuilder(drive.localizer.getPose())
+//                .strafeToLinearHeading(UnintakePosOne, Math.toRadians(-90.9845))
+//                .waitSeconds(0.1);
+//        Actions.runBlocking(
+//                new SequentialAction(
+//                        goToUnintakeOne.build(),
+//                        new SleepAction(0.1)
+//                )
+//        );//The robot finishes intaking its first set of pollen here
+
+        Vector2d shootPositionEnd = new Vector2d(-64.5208, -24.0);
+        TrajectoryActionBuilder goToShootEnd = drive.actionBuilder(drive.localizer.getPose())
+                .strafeToLinearHeading(shootPositionEnd, Math.toRadians(-162.1357))
+//                .splineTo(shootPositionEnd, Math.toRadians(-162.1357))
+                .waitSeconds(0.1);
+        // -40.5093, 12.2717, -179.7521
         Actions.runBlocking(
                 new SequentialAction(
-                        goToIntakeOne.build(),
-                        new SleepAction(0.1)
+                        goToShootEnd.build(),
+                        new SleepAction(0.3),
+                        new Robot.shootBall(), // Three balls are all shot at once
+                        new SleepAction(0.1),
+                        new Robot.shootBall(), // Three balls are all shot at once
+                        new SleepAction(0.75)
+//                        new SleepAction(0.1)
                 )
-        );//The robot finishes intaking its first set of pollen here
+        ); //Robot finishes its first cycle of shooting pollen
 
         Vector2d parkPose = new Vector2d(-31.9036, -59.148);
         TrajectoryActionBuilder goToParkPose = drive.actionBuilder(drive.localizer.getPose())
-                .strafeToLinearHeading(parkPose, Math.toRadians(-60.923))
+                .splineTo(parkPose, Math.toRadians(-60.923))
                 .waitSeconds(0.25);
 
         Actions.runBlocking(
