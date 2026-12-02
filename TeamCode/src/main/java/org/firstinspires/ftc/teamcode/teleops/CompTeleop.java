@@ -91,20 +91,22 @@ public class CompTeleop extends OpMode {
         //if (gamepad1.left_bumper) {
           //  mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
         //}
-        
+
+        //Increases the velocity based on the current target Velocity
+        if (gamepad2.dpad_up){
+            robot.launcher.setVelocity(targetVelocity + 50.0);
+        }
+        //Decreases the velocity based on the current target Velocity
+        if (gamepad2.dpad_down){
+            robot.launcher.setVelocity(targetVelocity - 10.0);
+        }
+
         //Starts the launcher motor
         if (gamepad2.left_bumper){
             robot.launcher.setVelocity(targetVelocity);
         }
         if (gamepad2.bWasPressed()){
             robot.launcher.setVelocity(0.0);
-        }
-
-        if (gamepad2.dpad_up){
-            robot.launcher.setVelocity(targetVelocity + 10.0);
-        }
-        if (gamepad2.dpad_down){
-            robot.launcher.setVelocity(targetVelocity - 5.0);
         }
 
         //Starts the launcher feeder to feed the pollen to the launcher wheel
