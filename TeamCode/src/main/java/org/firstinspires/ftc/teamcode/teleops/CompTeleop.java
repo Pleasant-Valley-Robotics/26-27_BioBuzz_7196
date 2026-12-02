@@ -34,10 +34,12 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.utility.limelight;
-
-import org.firstinspires.ftc.teamcode.utility.RoadRunner.MecanumDrive;
+import org.firstinspires.ftc.teamcode.subsystems.Webcam;
 import org.firstinspires.ftc.teamcode.utility.Robot;
+
+import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.vision.VisionPortal;
+import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 /*
  * This OpMode illustrates how to program your robot to drive field relative.  This means
@@ -56,6 +58,7 @@ import org.firstinspires.ftc.teamcode.utility.Robot;
 @TeleOp(name = "compTeleOp", group = "Robot")
 public class CompTeleop extends OpMode {
     Robot robot = new Robot();
+    Webcam webcam = new Webcam();
     private ElapsedTime runtime = new ElapsedTime();
 
     //This is the desired velocity that we want to use
@@ -68,16 +71,23 @@ public class CompTeleop extends OpMode {
         // This imports the set-up function which defines all the motors and looks for their designated names
         robot.setUpRobot(hardwareMap);
         robot.launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(125.0, 0.0, 1.0, 15.0));
+        webcam.Camera(hardwareMap); // Hardware mapping the Camera
 
-        waitForStart();
+        waitForStart(); // Waiting for the start button to be pressed
+
+        Webcam.initAprilTag(); // Sets up the processors on the camera and sets the resolution
+
         runtime.reset();
     }
 
     private void waitForStart() {
+
     }
 
     @Override
     public void loop() {
+        telemetry.addLine("Webcam initialized!");
+        Webcam.telemetryAprilTag(telemetry); // Displays the telemetry of the April Tag that it sees and the center that it detects
 
         telemetry.addLine("Press A to reset Yaw");
         telemetry.addLine("Gamepad 1: Chassis");
@@ -91,6 +101,12 @@ public class CompTeleop extends OpMode {
         //if (gamepad1.left_bumper) {
           //  mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
         //}
+
+        if (gamepad1.dpad_down) {
+            Webcam.visionPortal.stopStreaming();
+        } else if (gamepad1.dpad_up) {
+            Webcam.visionPortal.resumeStreaming();
+        }
 
         //Increases the velocity based on the current target Velocity
         if (gamepad2.dpad_up){
@@ -143,5 +159,7 @@ public class CompTeleop extends OpMode {
             robot.backLeftDrive.setPower(backLeftPower);
             robot.frontRightDrive.setPower(frontRightPower);
             robot.backRightDrive.setPower(backRightPower);
+
+            Webcam.visionPortal.close();
         }
     }

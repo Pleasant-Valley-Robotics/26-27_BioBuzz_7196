@@ -28,14 +28,16 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-package org.firstinspires.ftc.teamcode.teleops;
+package org.firstinspires.ftc.teamcode.subsystems;
 
 import android.util.Size;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+
+import com.qualcomm.robotcore.hardware.HardwareMap;
+
+import org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion;
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.vision.VisionPortal;
-import org.firstinspires.ftc.vision.VisionPortal.CameraState;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
@@ -50,69 +52,73 @@ import java.util.List;
  * Use Android Studio to Copy this Class, and Paste it into your team's code folder with a new name.
  * Remove or comment out the @Disabled line to add this OpMode to the Driver Station OpMode list.
  */
-@TeleOp(name = "webcam", group = "Concept")
+//@TeleOp(name = "webcam", group = "Concept")
 
-public class webcam extends LinearOpMode {
+public class Webcam {
 
     /*
      * Variables used for switching cameras.
      */
-    private WebcamName webcam;
+    private static WebcamName webcam;
 
     /**
      * The variable to store our instance of the AprilTag processor.
      */
-    private AprilTagProcessor aprilTag;
+    private static AprilTagProcessor aprilTag;
 
     /**
      * The variable to store our instance of the vision portal.
      */
-    private VisionPortal visionPortal;
+    public static VisionPortal visionPortal;
 
-    @Override
-    public void runOpMode() {
-
-        // Wait for the DS start button to be touched.
-        telemetry.addData("DS preview on/off", "3 dots, Camera Stream");
-        telemetry.addData(">", "Touch START to start OpMode");
-        telemetry.update();
-
-        // 1. Hardware map the webcam
+    public void Camera (HardwareMap hardwareMap) {
         webcam = hardwareMap.get(WebcamName.class, "webcam");
+    }
 
-        telemetry.addLine("Webcam initialized!");
-        telemetry.update();
-
-        waitForStart();
-
-        while (opModeIsActive()) {
-
-            initAprilTag();
-            telemetryAprilTag();
-
-            // Push telemetry to the Driver Station.
-            telemetry.update();
-
-            // Save CPU resources; can resume streaming when needed.
-            if (gamepad1.dpad_down) {
-                visionPortal.stopStreaming();
-            } else if (gamepad1.dpad_up) {
-                visionPortal.resumeStreaming();
-            }
-
-            // Share the CPU.
-            sleep(20);
-        }
-
-        // Save more CPU resources when camera is no longer needed.
-        visionPortal.close();
-
-    }   // end runOpMode()
+//    public void runOpMode() {
+//
+//        // Wait for the DS start button to be touched.
+//        telemetry.addData("DS preview on/off", "3 dots, Camera Stream");
+//        telemetry.addData(">", "Touch START to start OpMode");
+//        telemetry.update();
+//
+//        // 1. Hardware map the webcam
+//        webcam = hardwareMap.get(WebcamName.class, "webcam");
+//
+//        telemetry.addLine("Webcam initialized!");
+//        telemetry.update();
+//
+//
+//
+//        initAprilTag();
+//
+//        while (opModeIsActive()) {
+//
+//            telemetryAprilTag();
+//
+//            // Push telemetry to the Driver Station.
+//            telemetry.update();
+//
+//            // Save CPU resources; can resume streaming when needed.
+//            if (gamepad1.dpad_down) {
+//                visionPortal.stopStreaming();
+//            } else if (gamepad1.dpad_up) {
+//                visionPortal.resumeStreaming();
+//            }
+//
+//            // Share the CPU.
+//            sleep(20);
+//        }
+//
+//        // Save more CPU resources when camera is no longer needed.
+//        visionPortal.close();
+//
+//    }   // end runOpMode()
 
     /**
      * Initialize the AprilTag processor.
      */
-    private void initAprilTag() {
+    public static void initAprilTag() {
         double fx = 799.494952;
         double fy = 799.832060;
         double cx = 644.011016;
@@ -131,6 +137,7 @@ public class webcam extends LinearOpMode {
         visionPortal = new VisionPortal.Builder()
                 .setCamera(webcam)
                 .setCameraResolution(new Size(1280,800))
+                .setStreamFormat(VisionPortal.StreamFormat.MJPEG)
                 .addProcessor(aprilTag)
                 .build();
 
@@ -139,7 +146,7 @@ public class webcam extends LinearOpMode {
     /**
      * Add telemetry about AprilTag detections.
      */
-    public void telemetryAprilTag() {
+    public static void telemetryAprilTag(Telemetry telemetry) {
 
         List<AprilTagDetection> currentDetections = aprilTag.getDetections();
         telemetry.addData("# AprilTags Detected", currentDetections.size());
@@ -150,21 +157,21 @@ public class webcam extends LinearOpMode {
                 AprilTagSingleDetection singleDet = (AprilTagSingleDetection) detection;
 
                 if (singleDet.metadata != null) {
-                    telemetry.addLine(String.format("\n==== (ID %d) %s", singleDet.id, singleDet.metadata.name));
-                    telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
-                    telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
-                    telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
+                    BlocksOpModeCompanion.telemetry.addLine(String.format("\n==== (ID %d) %s", singleDet.id, singleDet.metadata.name));
+                    BlocksOpModeCompanion.telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
+                    BlocksOpModeCompanion.telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
+                    BlocksOpModeCompanion.telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
                 } else {
-                    telemetry.addLine(String.format("\n==== (ID %d) Unknown", singleDet.id));
-                    telemetry.addLine(String.format("Center %6.0f %6.0f   (pixels)", singleDet.center.x, singleDet.center.y));
+                    BlocksOpModeCompanion.telemetry.addLine(String.format("\n==== (ID %d) Unknown", singleDet.id));
+                    BlocksOpModeCompanion.telemetry.addLine(String.format("Center %6.0f %6.0f   (pixels)", singleDet.center.x, singleDet.center.y));
                 }
             }  else {
                 AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection;
-                telemetry.addLine(String.format("\n==== Tag Cluster (%s)", clusterDet.metadata.name));
-                telemetry.addLine(String.format("Percent tags found: %d", clusterDet.percentClusterFound));
-                telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
-                telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
-                telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
+                BlocksOpModeCompanion.telemetry.addLine(String.format("\n==== Tag Cluster (%s)", clusterDet.metadata.name));
+                BlocksOpModeCompanion.telemetry.addLine(String.format("Percent tags found: %d", clusterDet.percentClusterFound));
+                BlocksOpModeCompanion.telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
+                BlocksOpModeCompanion.telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
+                BlocksOpModeCompanion.telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
             }
         }   // end for() loop
 
