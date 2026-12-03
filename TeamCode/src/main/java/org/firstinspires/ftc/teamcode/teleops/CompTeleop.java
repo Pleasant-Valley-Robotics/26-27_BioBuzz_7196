@@ -62,8 +62,8 @@ public class CompTeleop extends OpMode {
     private ElapsedTime runtime = new ElapsedTime();
 
     //This is the desired velocity that we want to use
-    double targetVelocity = 1200.0;
-    double maxFeederSpeed = 0.2;
+    double targetVelocity = 1150.0;
+    double maxFeederSpeed = 0.3;
 //    public MecanumDrive mecanumDrive;
 
     @Override
