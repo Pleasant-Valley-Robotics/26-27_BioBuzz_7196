@@ -1,5 +1,5 @@
 
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.tests;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -32,10 +32,10 @@ public class FeatureBotDriveTest extends LinearOpMode {
         backRightDrive.setDirection(DcMotor.Direction.FORWARD);
 
         // Use open-loop motor control
-        frontLeftDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        frontRightDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        backLeftDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        backRightDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        frontLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        frontRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        backLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        backRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         // Stop motors when power isn't needed
         frontLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -48,6 +48,8 @@ public class FeatureBotDriveTest extends LinearOpMode {
         telemetry.update();
 
         waitForStart();
+
+        if (isStopRequested()) return;
 
         // Reduced speed for initial testing
         double driveScale = 0.5;
@@ -92,15 +94,13 @@ public class FeatureBotDriveTest extends LinearOpMode {
             telemetry.addData("BR wheel Power", backRightPower * driveScale);
             telemetry.update();
 
-            // Stop all drivetrain motors when OpMode ends (ChatGPT recomendation)
-            frontLeftDrive.setPower(0.0);
-            frontRightDrive.setPower(0.0);
-            backLeftDrive.setPower(0.0);
-            backRightDrive.setPower(0.0);
-
-            if (gamepad1.aWasPressed()){
-                backRightDrive.setPower(1.0);
-            }
         }
+
+        // Stop all drivetrain motors when OpMode ends (ChatGPT recomendation)
+        frontLeftDrive.setPower(0.0);
+        frontRightDrive.setPower(0.0);
+        backLeftDrive.setPower(0.0);
+        backRightDrive.setPower(0.0);
+
     }
 }
