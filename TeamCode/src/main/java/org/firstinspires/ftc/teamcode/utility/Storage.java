@@ -14,4 +14,15 @@ public class Storage {
     }
 
     public static AutoRan autoRan = AutoRan.FACING_HIVE;
+
+    public static enum AprilTagClustersRed{
+        RED_AUDIENCE,
+        RED_SCORING
+    }
+    public static AprilTagClustersRed redClusters = AprilTagClustersRed.RED_AUDIENCE;
+    public static enum AprilTagClustersBlue{
+        BLUE_AUDIENCE,
+        BLUE_SCORING
+    }
+    public static AprilTagClustersBlue blueClusters = AprilTagClustersBlue.BLUE_AUDIENCE;
 }

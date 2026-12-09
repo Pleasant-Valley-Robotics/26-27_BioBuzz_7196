@@ -38,6 +38,8 @@ import org.firstinspires.ftc.teamcode.subsystems.Webcam;
 import org.firstinspires.ftc.teamcode.utility.Robot;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.teamcode.utility.Storage;
+import org.firstinspires.ftc.teamcode.utility.Storage.Alliance;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
@@ -64,7 +66,12 @@ public class CompTeleop extends OpMode {
     //This is the desired velocity that we want to use
     double targetVelocity = 1150.0;
     double maxFeederSpeed = 0.3;
+    double DRIVE_MULTIPLIER = 0.3;
 //    public MecanumDrive mecanumDrive;
+
+    double kP = 0.05;
+    double kD = 0.002;
+    double lastError = 0.0;
 
     @Override
     public void init() {
@@ -76,6 +83,12 @@ public class CompTeleop extends OpMode {
         waitForStart(); // Waiting for the start button to be pressed
 
         Webcam.initAprilTag(); // Sets up the processors on the camera and sets the resolution
+
+        if(gamepad1.bWasPressed()){
+            Storage.alliance = Alliance.RED;
+        } else if (gamepad1.xWasPressed()){
+            Storage.alliance = Alliance.BLUE;
+        }
 
         runtime.reset();
     }
@@ -132,34 +145,78 @@ public class CompTeleop extends OpMode {
         robot.rightFeeder.setPower(-gamepad2.right_stick_y);
         robot.leftFeeder.setPower(-gamepad2.right_stick_y);
 
-            //Sets up the driving control on the controllers
-            double max = 0.0;
 
-            double axial   = -gamepad1.left_stick_y;  // Note: pushing stick forward gives negative value
-            double lateral =  gamepad1.left_stick_x;
-            double yaw     =  gamepad1.right_stick_x;
-
-            double frontLeftPower = axial + lateral + yaw;
-            double backLeftPower = axial - lateral + yaw;
-            double frontRightPower = axial - lateral - yaw;
-            double backRightPower = axial + lateral - yaw;
-
-            max = Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower));
-            max = Math.max(max, Math.abs(backLeftPower));
-            max = Math.max(max, Math.abs(backRightPower));
-
-            if(max > 1.0) {
-                frontLeftPower /= max;
-                backLeftPower /= max;
-                frontRightPower /= max;
-                backRightPower /= max;
-            }
-
-            robot.frontLeftDrive.setPower(frontLeftPower);
-            robot.backLeftDrive.setPower(backLeftPower);
-            robot.frontRightDrive.setPower(frontRightPower);
-            robot.backRightDrive.setPower(backRightPower);
-
-            Webcam.visionPortal.close();
+        if (gamepad1.rightBumperWasPressed()){
+            DRIVE_MULTIPLIER = 0.3;
+        } else {
+            DRIVE_MULTIPLIER = 1.0;
         }
+
+        if (Storage.alliance == Alliance.RED && gamepad1.dpad_up) {
+            Storage.AprilTagClustersRed redClusters = Storage.AprilTagClustersRed.RED_AUDIENCE;
+        } else if (Storage.alliance == Alliance.RED && gamepad1.dpad_down) {
+            Storage.AprilTagClustersRed redClusters = Storage.AprilTagClustersRed.RED_SCORING;
+        }
+
+        if (Storage.alliance == Alliance.BLUE && gamepad1.dpad_up) {
+            Storage.AprilTagClustersBlue blueClusters = Storage.AprilTagClustersBlue.BLUE_SCORING;
+        } else if (Storage.alliance == Alliance.BLUE && gamepad1.dpad_down) {
+            Storage.AprilTagClustersBlue blueClusters = Storage.AprilTagClustersBlue.BLUE_AUDIENCE;
+        }
+
+        double max = 0.0;
+
+        double axial   = -gamepad1.left_stick_y;  // Note: pushing stick forward gives negative value
+        double lateral =  gamepad1.left_stick_x;
+        double yaw     =  gamepad1.right_stick_x;
+
+
+        // add a function in the webcam class to get bearing
+        // then subtract that from 0 and insert that function in here, or find the error
+        // and then use a P gain to correct that error
+        if (autoAim) {
+
+            error = -()
+            autoAimPower = kP * error;
+            yaw = autoAimPower;
+        }
+
+        double frontLeftPower = axial + lateral + yaw;
+        double backLeftPower = axial - lateral + yaw;
+        double frontRightPower = axial - lateral - yaw;
+        double backRightPower = axial + lateral - yaw;
+
+        max = Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower));
+        max = Math.max(max, Math.abs(backLeftPower));
+        max = Math.max(max, Math.abs(backRightPower));
+
+        if(max > 1.0) {
+            frontLeftPower /= max;
+            backLeftPower /= max;
+            frontRightPower /= max;
+            backRightPower /= max;
+        }
+
+        robot.frontLeftDrive.setPower(frontLeftPower * DRIVE_MULTIPLIER);
+        robot.backLeftDrive.setPower(backLeftPower * DRIVE_MULTIPLIER);
+        robot.frontRightDrive.setPower(frontRightPower * DRIVE_MULTIPLIER);
+        robot.backRightDrive.setPower(backRightPower * DRIVE_MULTIPLIER);
+
+    //    Webcam.visionPortal.close();
     }
+
+//    public void autoAim (double yawError) {
+//        double currentError = detection.ftcPose.yaw;
+//        double correctionPower = (yawError * kP);
+//
+//        turnPower = Math.max(-0.5, Math.min(0.5, turnPower));
+//
+//        robot.frontLeftDrive.setPower(-turnPower);
+//        robot.backLeftDrive.setPower(-turnPower);
+//        robot.frontRightDrive.setPower(turnPower);
+//        robot.backRightDrive.setPower(turnPower);
+//
+//        lastError = yawError;
+//
+//    }
+}

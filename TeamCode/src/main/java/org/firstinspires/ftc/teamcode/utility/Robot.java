@@ -95,20 +95,20 @@ public class Robot {
             }
             double vel = launcher.getVelocity();
             packet.put("Launcher Velocity", vel);
-            if (vel > 1200.0) {
+            if (vel > 1150.0) {
                 double tim = runtime.seconds();
                 packet.put("runtime", tim);
-                launcher.setVelocity(1200.0);
+                launcher.setVelocity(1150.0);
                 new SleepAction(2.0);
                 launcherFeeder.setPower(1.0);
                 startShooting = true;
 
             } else if (!startShooting) {
-                launcher.setVelocity(1200.0);
+                launcher.setVelocity(1150.0);
                 runtime.reset();
                 runtime.startTime();
             }
-            if (runtime.seconds() > 1.0) {
+            if (runtime.seconds() > 2.0) {
                 launcherFeeder.setPower(0.0);
                 launcher.setVelocity(0.0);
                 return false;

@@ -28,10 +28,6 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
     public void runOpMode() {
 
         while (!isStopRequested() && !opModeIsActive()) {
-            //add anything for during initialization
-            //telemetry.addData("Shots To Cycle", camera.findShotsToCycle());
-            //Here, we pick the alliance that we're on, and this automatically does the math to invert the coordinates per the alliance
-            //The telemetry here tells the user which button to press for the designated alliance
             telemetry.update();
             telemetry.addLine("BLUE ALLIANCE");
         }
@@ -44,11 +40,19 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
 
         robot.launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(125.0, 0.0, 2.5, 15.0));
 
+        /*
+        This autonomous aims to get 1.5 tips by doing the following actions:
+        1) Shooting 3 out of 4 preloaded pollen
+        2) Intake 3 new pollen from the Garden
+        3) Go to the other cell on the opposite side of the starting and shoot
+        4) Park without touching the wall in order to earn the Leave & Park points and RP
+         */
 
         waitForStart();
 
         if (isStopRequested()) return;
 
+        //Start the AUTO by shooting the 3 of the four preloaded pollen
         Actions.runBlocking(
                 new SequentialAction(
                         new SleepAction(0.5),
@@ -56,15 +60,10 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
                         new SleepAction(0.75),
                         new Robot.shootBall(),
                         new SleepAction(0.75)
-
                 )
-        ); //Robot finishes its first cycle of shooting pollen
+        );
 
-        //Here is the sleep action/wait block to place inside the Actions.runBlocking(): new SleepAction(1.0)
-
-        //Here we first start off by shooting our 4 pre-loaded pollen from our kit-bot
-
-        //Intake position one is defined here using the x & y coordinates along with the heading of the robot (yaw)
+        //Approaching the Garden
         Vector2d intakePosOne = new Vector2d(-61.6597, 46.3874);
         TrajectoryActionBuilder goToIntakeOne = drive.actionBuilder(drive.localizer.getPose())
                 .strafeToLinearHeading(intakePosOne, Math.toRadians(91.9845))
@@ -75,14 +74,14 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
                         goToIntakeOne.build(),
                         new SleepAction(0.1)
                 )
-        );//The robot finishes intaking its first set of pollen here
+        );
 
+        //Finished intaking the pollen
         Vector2d intakePosOneClose = new Vector2d(-61.194, 70.9051);
         TrajectoryActionBuilder goToIntakeOneClose = drive.actionBuilder(drive.localizer.getPose())
                 .strafeToLinearHeading(intakePosOneClose, Math.toRadians(93.555))
                 .waitSeconds(0.1);
 
-        //The robot moves from its current position to the target coordinates
         Actions.runBlocking(
                 new SequentialAction(
                         goToIntakeOneClose.build(),
@@ -90,26 +89,39 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
                         new Robot.intakeBall(),
                         new SleepAction(0.0)
                 )
-        );//The robot finishes intaking its first set of pollen here
-        Vector2d shootPositionEnd = new Vector2d(63.0476, 35.1774);
-        TrajectoryActionBuilder goToShootEnd = drive.actionBuilder(drive.localizer.getPose())
-                .strafeToLinearHeading(shootPositionEnd, Math.toRadians(24.8016))
-//                .splineTo(shootPositionEnd, Math.toRadians(24.8016))
-                .waitSeconds(0.1);
-        // -40.5093, 12.2717, -179.7521
+        );
+
+        //Un-intake position
+        Vector2d unIntake = new Vector2d(-61.194, 35.9051);
+        TrajectoryActionBuilder goToUnIntake = drive.actionBuilder(drive.localizer.getPose())
+                .strafeToLinearHeading(unIntake, Math.toRadians(93.555))
+                .waitSeconds(0.25);
+
         Actions.runBlocking(
                 new SequentialAction(
-                        goToShootEnd.build(),
-                        new SleepAction(0.3),
-                        new Robot.shootBall(), // Three balls are all shot at once
-                        new SleepAction(0.1),
-                        new Robot.shootBall(), // Three balls are all shot at once
-                        new SleepAction(0.75)
-//                        new SleepAction(0.1)
+                        goToUnIntake.build()
                 )
-        ); //Robot finishes its first cycle of shooting pollen
+        );
 
-        Vector2d parkPose = new Vector2d(37.743, 55.6567);
+        //Going to shoot at the other cell
+//        Vector2d shootPositionEnd = new Vector2d(63.0476, 35.1774);
+//        TrajectoryActionBuilder goToShootEnd = drive.actionBuilder(drive.localizer.getPose())
+//                .strafeToLinearHeading(shootPositionEnd, Math.toRadians(24.8016))
+//                .waitSeconds(0.1);
+//
+//        Actions.runBlocking(
+//                new SequentialAction(
+//                        goToShootEnd.build(),
+//                        new SleepAction(0.3),
+//                      //  new Robot.shootBall(),
+//                        new SleepAction(0.1),
+//                     //   new Robot.shootBall(),
+//                        new SleepAction(0.75)
+//                )
+//        );
+
+        //Park position
+        Vector2d parkPose = new Vector2d(42.743, 45.6567);
         TrajectoryActionBuilder goToParkPose = drive.actionBuilder(drive.localizer.getPose())
                 .strafeToLinearHeading(parkPose, Math.toRadians(1.5956))
                 .waitSeconds(0.25);
@@ -118,8 +130,8 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
                 new SequentialAction(
                         goToParkPose.build()
                 )
-        ); //The robot ends AUTO here
+        );
 
-    }// End of the movement portion of the autonomous class
+    }// End of OpMode
 
 }// End of the autonomous class

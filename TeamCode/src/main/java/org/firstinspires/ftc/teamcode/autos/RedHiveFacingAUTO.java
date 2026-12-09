@@ -28,10 +28,7 @@ public class RedHiveFacingAUTO extends LinearOpMode {
     public void runOpMode() {
 
         while (!isStopRequested() && !opModeIsActive()) {
-            //add anything for during initialization
-            //telemetry.addData("Shots To Cycle", camera.findShotsToCycle());
-            //Here, we pick the alliance that we're on, and this automatically does the math to invert the coordinates per the alliance
-            //The telemetry here tells the user which button to press for the designated alliance
+
             telemetry.update();
             telemetry.addLine("RED ALLIANCE");
         }
@@ -44,31 +41,30 @@ public class RedHiveFacingAUTO extends LinearOpMode {
 
         robot.launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(125.0, 0.0, 2.5, 15.0));
 
+        /*
+        This autonomous aims to get 1.5 tips by doing the following actions:
+        1) Shooting 3 out of 4 preloaded pollen
+        2) Intake 3 new pollen from the Garden
+        3) Go to the other cell on the opposite side of the starting and shoot
+        4) Park without touching the wall in order to earn the Leave & Park points and RP
+         */
 
         waitForStart();
 
         if (isStopRequested()) return;
-//        Vector2d shootPositionEnd = new Vector2d( -50.5409, 19.3727);
-//        TrajectoryActionBuilder goToShootEnd = drive.actionBuilder(drive.localizer.getPose())
-//                .strafeToLinearHeading(shootPositionEnd, Math.toRadians(154.86))
-//                .waitSeconds(0.1);
-        // -40.5093, 12.2717, -179.7521
+
+        //Start the AUTO by shooting the 3 of the four preloaded pollen
         Actions.runBlocking(
                 new SequentialAction(
                         new SleepAction(0.3),
-                        new Robot.shootBall(), // Three balls are all shot at once
+                        new Robot.shootBall(),
                         new SleepAction(0.1),
-                        new Robot.shootBall(), // Three balls are all shot at once
+                        new Robot.shootBall(),
                         new SleepAction(0.75)
-//                        new SleepAction(0.1)
                 )
-        ); //Robot finishes its first cycle of shooting pollen
+        );
 
-        //Here is the sleep action/wait block to place inside the Actions.runBlocking(): new SleepAction(1.0)
-
-        //Here we first start off by shooting our 4 preloaded pollen from our kit-bot
-
-//        Intake position one is defined here using the x & y coordinates along with the heading of the robot (yaw)
+        //Approaching the Garden
         Vector2d intakePosOne = new Vector2d(63.6597, -46.3874);
         TrajectoryActionBuilder goToIntakeOne = drive.actionBuilder(drive.localizer.getPose())
                 .strafeToLinearHeading(intakePosOne, Math.toRadians(-90.9845))
@@ -79,14 +75,14 @@ public class RedHiveFacingAUTO extends LinearOpMode {
                         goToIntakeOne.build(),
                         new SleepAction(0.1)
                 )
-        );//The robot finishes intaking its first set of pollen here
+        );
 
-        Vector2d intakePosOneClose = new Vector2d(63.194, -69.9051);
+        //Finished intaking the pollen
+        Vector2d intakePosOneClose = new Vector2d(59.6098,-64.4207);
         TrajectoryActionBuilder goToIntakeOneClose = drive.actionBuilder(drive.localizer.getPose())
-                .strafeToLinearHeading(intakePosOneClose, Math.toRadians(-92.555))
+                .strafeToLinearHeading(intakePosOneClose, Math.toRadians(-23.236))
                 .waitSeconds(0.1);
 
-        //The robot moves from its current position to the target coordinates
         Actions.runBlocking(
                 new SequentialAction(
                         goToIntakeOneClose.build(),
@@ -94,37 +90,38 @@ public class RedHiveFacingAUTO extends LinearOpMode {
                         new Robot.intakeBall(),
                         new SleepAction(0.0)
                 )
-        );//The robot finishes intaking its first set of pollen here
+        );
 
-//        Vector2d UnintakePosOne = new Vector2d(50.0243, -48.4802);
-//        TrajectoryActionBuilder goToUnintakeOne = drive.actionBuilder(drive.localizer.getPose())
-//                .strafeToLinearHeading(UnintakePosOne, Math.toRadians(-90.9845))
-//                .waitSeconds(0.1);
-//        Actions.runBlocking(
-//                new SequentialAction(
-//                        goToUnintakeOne.build(),
-//                        new SleepAction(0.1)
-//                )
-//        );//The robot finishes intaking its first set of pollen here
+        //Un-intake position
+        Vector2d unIntake = new Vector2d(59.6098,-58.4207);
+        TrajectoryActionBuilder goToUnIntake = drive.actionBuilder(drive.localizer.getPose())
+                .strafeToLinearHeading(unIntake, Math.toRadians(-93.555))
+                .waitSeconds(0.25);
 
+        Actions.runBlocking(
+                new SequentialAction(
+                        goToUnIntake.build()
+                )
+        );
+
+        //Going to shoot at the other cell
         Vector2d shootPositionEnd = new Vector2d(-64.5208, -24.0);
         TrajectoryActionBuilder goToShootEnd = drive.actionBuilder(drive.localizer.getPose())
                 .strafeToLinearHeading(shootPositionEnd, Math.toRadians(-162.1357))
-//                .splineTo(shootPositionEnd, Math.toRadians(-162.1357))
                 .waitSeconds(0.1);
-        // -40.5093, 12.2717, -179.7521
+
         Actions.runBlocking(
                 new SequentialAction(
                         goToShootEnd.build(),
                         new SleepAction(0.3),
-                        new Robot.shootBall(), // Three balls are all shot at once
+                        new Robot.shootBall(),
                         new SleepAction(0.1),
-                        new Robot.shootBall(), // Three balls are all shot at once
+                        new Robot.shootBall(),
                         new SleepAction(0.75)
-//                        new SleepAction(0.1)
                 )
-        ); //Robot finishes its first cycle of shooting pollen
+        );
 
+        //Park position
         Vector2d parkPose = new Vector2d(-31.9036, -59.148);
         TrajectoryActionBuilder goToParkPose = drive.actionBuilder(drive.localizer.getPose())
                 .splineTo(parkPose, Math.toRadians(-60.923))
@@ -136,16 +133,6 @@ public class RedHiveFacingAUTO extends LinearOpMode {
                 )
         ); //The robot ends AUTO here
 
-//        TrajectoryActionBuilder goToIntakeOneCollect = drive.actionBuilder(drive.localizer.getPose())
-//                .lineToYConstantHeading(52.0 * flipAuto)
-//                .waitSeconds(0.1); // First set of artifacts intaked
-
-//        Vector2d shootPositionOne = new Vector2d(-30.6209, 21.5313 * flipAuto);
-//        TrajectoryActionBuilder goToShootOne = drive.actionBuilder(drive.localizer.getPose())
-//                .strafeToLinearHeading(shootPositionOne, 135.0 * (Math.PI/180.0 * flipAuto))
-//                //.turnTo(129.0*Math.PI/180.0*flipAuto)
-//                .waitSeconds(0.05); // first time moving to the shooting position
-
-    }// End of the movement portion of the autonomous class
+    }// End of the OpMode
 
 }// End of the autonomous class
