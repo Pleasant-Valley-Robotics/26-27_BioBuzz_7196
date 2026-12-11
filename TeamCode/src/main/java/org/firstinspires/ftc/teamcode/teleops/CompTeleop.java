@@ -170,10 +170,10 @@ public class CompTeleop extends OpMode {
         double lateral =  gamepad1.left_stick_x;
         double yaw     =  gamepad1.right_stick_x;
 
-        double bearing = webcam.getBearing();
+        double bearing = webcam.getBearing(DESIRED_CLUSTER);
 
 
-        telemetry.addData("Bearing:", webcam.getBearing());
+        telemetry.addData("Bearing:", webcam.getBearing(DESIRED_CLUSTER));
 
         if (autoAim) {
             double error = -(bearing);

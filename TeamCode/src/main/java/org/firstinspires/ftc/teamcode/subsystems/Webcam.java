@@ -164,31 +164,6 @@ public class Webcam {
                 telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
                 telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
                 telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
-
-                if (DESIRED_CLUSTER == "RED_AUDIENCE") {
-                    return targetBearing;
-                } else {
-                    targetBearing = 0.0;
-                }
-
-                if (DESIRED_CLUSTER == "RED_SCORING") {
-                    return targetBearing;
-                } else {
-                    targetBearing = 0.0;
-                }
-
-                if (DESIRED_CLUSTER == "BLUE_AUDIENCE") {
-                    return targetBearing;
-                } else {
-                    targetBearing = 0.0;
-                }
-
-                if (DESIRED_CLUSTER == "BLUE_SCORING") {
-                    return targetBearing;
-                } else {
-                    targetBearing = 0.0;
-                }
-
             }
         }   // end for() loop
 
@@ -312,8 +287,16 @@ public class Webcam {
         return turn;
     }
        // end method telemetryAprilTag()
-    public double getBearing(){
-        return targetBearing;
-    }
+   public double getBearing(String desiredCluster) {
+       for (AprilTagDetection detection : aprilTag.getDetections()) {
+           if (detection instanceof AprilTagClusterDetection) {
+               AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection;
+               if (clusterDet.metadata != null && desiredCluster.equals(clusterDet.metadata.name)) {
+                   return detection.ftcPose.bearing;
+               }
+           }
+       }
+       return 0.0;
+   }
 
 }   // end class
