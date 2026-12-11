@@ -53,8 +53,6 @@ import java.util.List;
  * Use Android Studio to Copy this Class, and Paste it into your team's code folder with a new name.
  * Remove or comment out the @Disabled line to add this OpMode to the Driver Station OpMode list.
  */
-//@TeleOp(name = "webcam", group = "Concept")
-
 public class Webcam {
     public static final String DESIRED_CLUSTER = "RED AUDIENCE";
     public static WebcamName webcam;
@@ -312,5 +310,8 @@ public class Webcam {
         return turn;
     }
        // end method telemetryAprilTag()
+    public double getBearing(){
+        return targetBearing;
+    }
 
 }   // end class

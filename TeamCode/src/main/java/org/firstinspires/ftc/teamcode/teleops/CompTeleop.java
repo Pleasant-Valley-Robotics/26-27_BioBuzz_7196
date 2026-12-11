@@ -72,6 +72,9 @@ public class CompTeleop extends OpMode {
     double kP = 0.05;
     double kD = 0.002;
     double lastError = 0.0;
+    boolean autoAim = false;
+
+    private static String DESIRED_CLUSTER = "RED_AUDIENCE";
 
     @Override
     public void init() {
@@ -115,9 +118,9 @@ public class CompTeleop extends OpMode {
           //  mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
         //}
 
-        if (gamepad1.dpad_down) {
+        if (gamepad1.dpad_left) {
             Webcam.visionPortal.stopStreaming();
-        } else if (gamepad1.dpad_up) {
+        } else if (gamepad1.dpad_right) {
             Webcam.visionPortal.resumeStreaming();
         }
 
@@ -145,23 +148,20 @@ public class CompTeleop extends OpMode {
         robot.rightFeeder.setPower(-gamepad2.right_stick_y);
         robot.leftFeeder.setPower(-gamepad2.right_stick_y);
 
-
-        if (gamepad1.rightBumperWasPressed()){
-            DRIVE_MULTIPLIER = 0.3;
-        } else {
-            DRIVE_MULTIPLIER = 1.0;
-        }
-
         if (Storage.alliance == Alliance.RED && gamepad1.dpad_up) {
             Storage.AprilTagClustersRed redClusters = Storage.AprilTagClustersRed.RED_AUDIENCE;
+            DESIRED_CLUSTER = "RED_AUDIENCE";
         } else if (Storage.alliance == Alliance.RED && gamepad1.dpad_down) {
             Storage.AprilTagClustersRed redClusters = Storage.AprilTagClustersRed.RED_SCORING;
+            DESIRED_CLUSTER = "RED_SCORING";
         }
 
         if (Storage.alliance == Alliance.BLUE && gamepad1.dpad_up) {
             Storage.AprilTagClustersBlue blueClusters = Storage.AprilTagClustersBlue.BLUE_SCORING;
+            DESIRED_CLUSTER = "BLUE_SCORING";
         } else if (Storage.alliance == Alliance.BLUE && gamepad1.dpad_down) {
             Storage.AprilTagClustersBlue blueClusters = Storage.AprilTagClustersBlue.BLUE_AUDIENCE;
+            DESIRED_CLUSTER = "BLUE_AUDIENCE";
         }
 
         double max = 0.0;
@@ -170,14 +170,12 @@ public class CompTeleop extends OpMode {
         double lateral =  gamepad1.left_stick_x;
         double yaw     =  gamepad1.right_stick_x;
 
+        double bearing = webcam.getBearing();
+        telemetry.addData("Bearing:", webcam.getBearing());
 
-        // add a function in the webcam class to get bearing
-        // then subtract that from 0 and insert that function in here, or find the error
-        // and then use a P gain to correct that error
         if (autoAim) {
-
-            error = -()
-            autoAimPower = kP * error;
+            double error = -(bearing);
+            double autoAimPower = kP * error;
             yaw = autoAimPower;
         }
 
@@ -197,11 +195,15 @@ public class CompTeleop extends OpMode {
             backRightPower /= max;
         }
 
-        robot.frontLeftDrive.setPower(frontLeftPower * DRIVE_MULTIPLIER);
-        robot.backLeftDrive.setPower(backLeftPower * DRIVE_MULTIPLIER);
-        robot.frontRightDrive.setPower(frontRightPower * DRIVE_MULTIPLIER);
-        robot.backRightDrive.setPower(backRightPower * DRIVE_MULTIPLIER);
+        robot.frontLeftDrive.setPower(frontLeftPower);
+        robot.backLeftDrive.setPower(backLeftPower);
+        robot.frontRightDrive.setPower(frontRightPower);
+        robot.backRightDrive.setPower(backRightPower);
 
+
+        if (gamepad1.yWasPressed()) {
+            autoAim = !autoAim;
+        }
     //    Webcam.visionPortal.close();
     }
 
