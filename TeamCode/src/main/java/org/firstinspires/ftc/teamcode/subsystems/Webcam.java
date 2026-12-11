@@ -35,7 +35,6 @@ import android.util.Size;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
 
-import org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.vision.VisionPortal;
@@ -121,8 +120,10 @@ public class Webcam {
 
     /**
      * Add telemetry about AprilTag detections.
+     *
+     * @return
      */
-    public static void telemetryAprilTag(Telemetry telemetry) {
+    public static double telemetryAprilTag(Telemetry telemetry) {
         targetFound = false;
 
         targetRange = 0;
@@ -164,30 +165,30 @@ public class Webcam {
                 telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
                 telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
 
-                if (DESIRED_CLUSTER.equals(
-                        clusterDet.metadata.name)) {
-
-                    // Target successfully detected
-
-                    targetFound = true;
-
-                    // Extract cluster position
-
-                    targetX = detection.ftcPose.x;
-                    targetY = detection.ftcPose.y;
-
-                    targetRange = detection.ftcPose.range;
-                    targetBearing = detection.ftcPose.bearing;
-                    targetYaw = detection.ftcPose.yaw;
-
-                    percentFound =
-                            clusterDet.percentClusterFound;
-
-
-                    // Only target the first matching cluster
-
-                    break;
+                if (DESIRED_CLUSTER == "RED_AUDIENCE") {
+                    return targetBearing;
+                } else {
+                    targetBearing = 0.0;
                 }
+
+                if (DESIRED_CLUSTER == "RED_SCORING") {
+                    return targetBearing;
+                } else {
+                    targetBearing = 0.0;
+                }
+
+                if (DESIRED_CLUSTER == "BLUE_AUDIENCE") {
+                    return targetBearing;
+                } else {
+                    targetBearing = 0.0;
+                }
+
+                if (DESIRED_CLUSTER == "BLUE_SCORING") {
+                    return targetBearing;
+                } else {
+                    targetBearing = 0.0;
+                }
+
             }
         }   // end for() loop
 
@@ -293,6 +294,7 @@ public class Webcam {
                     "Waiting for desired cluster..."
             );
         }
+        return 0;
     }
     public boolean isTargetFound() {
         return targetFound;
