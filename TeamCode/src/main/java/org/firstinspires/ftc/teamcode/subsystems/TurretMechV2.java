@@ -17,25 +17,33 @@ public class TurretMechV2 {
     private TouchSensor leftLimit;
     private TouchSensor rightLimit;
 
-    // Keep false if positive motor power moves the turret RIGHT.
+    // Positive motor power moves RIGHT
     private static final boolean POSITIVE_POWER_MOVES_LEFT = false;
 
-    // PD controller settings
-    private double kP = 0.017;
-    private double kD = 0.0005;
+    // PD controller
+    private double kP = 0.012;
+    private double kD = 0.0007;
 
     private double goalX = 0;
     private double lastError = 0;
     private double angleTolerance = 0.2;
 
-    // Reduced power for initial testing
+    // Power limits
     private final double MAX_POWER = 0.35;
+    private final double MANUAL_POWER = 0.30;
+    private final double SEARCH_POWER = 0.18;
+
+    private final double JOYSTICK_DEADBAND = 0.08;
 
     private double power = 0;
 
     private final ElapsedTime timer = new ElapsedTime();
 
     private boolean firstDetection = true;
+
+    // Search direction: 1 = positive, -1 = negative
+    // Initially searches toward the RIGHT
+    private int searchDirection = 1;
 
     private Telemetry telemetry;
 
@@ -56,7 +64,7 @@ public class TurretMechV2 {
         timer.reset();
     }
 
-    // KP controls
+    // P controls
     public void setkP(double newKP) {
         kP = newKP;
     }
@@ -65,7 +73,7 @@ public class TurretMechV2 {
         return kP;
     }
 
-    // KD controls
+    // D controls
     public void setkD(double newKD) {
         kD = newKD;
     }
@@ -74,44 +82,65 @@ public class TurretMechV2 {
         return kD;
     }
 
-    // Reset controller timing
+    // Reset PD controller
     public void resetTimer() {
         timer.reset();
+        lastError = 0;
         firstDetection = true;
     }
 
-    // Update turret using Limelight horizontal TX
-    public void update(Double curTX) {
+    // Read limit switches and protect endpoints
+    private boolean applySafePower(double requestedPower) {
 
-        double deltaTime = timer.seconds();
-        timer.reset();
-
-        // Read limit switches
         boolean leftTriggered = leftLimit.isPressed();
         boolean rightTriggered = rightLimit.isPressed();
 
         telemetry.addData("Left Limit", leftTriggered);
         telemetry.addData("Right Limit", rightTriggered);
 
-        // Stop turret if no AprilTag is detected
-        if (curTX == null) {
-
+        // Both switches triggered: stop
+        if (leftTriggered && rightTriggered) {
             power = 0;
             turret.setPower(0);
+            telemetry.addData("Limit Warning", "Both switches active");
+            return false;
+        }
 
-            lastError = 0;
-            firstDetection = true;
+        boolean movingLeft =
+                (requestedPower > 0 && POSITIVE_POWER_MOVES_LEFT) ||
+                        (requestedPower < 0 && !POSITIVE_POWER_MOVES_LEFT);
 
+        // Stop movement toward the left endpoint
+        if (leftTriggered && movingLeft) {
+            requestedPower = 0;
+        }
+
+        // Stop movement toward the right endpoint
+        if (rightTriggered && !movingLeft && requestedPower != 0) {
+            requestedPower = 0; 
+        }
+
+        power = requestedPower;
+        turret.setPower(power);
+
+        return true;
+    }
+
+    // AUTOMATIC TRACKING
+    public void update(Double curTX) {
+
+        if (curTX == null) {
+            hold();
             telemetry.addData("Turret Status", "No AprilTag detected");
-            telemetry.addData("Motor Power", 0);
             return;
         }
 
-        // PD controller
+        double deltaTime = timer.seconds();
+        timer.reset();
+
         double error = goalX - curTX;
 
         double pTerm = error * kP;
-
         double dTerm = 0;
 
         if (!firstDetection && deltaTime > 0.001) {
@@ -128,39 +157,79 @@ public class TurretMechV2 {
             );
         }
 
-        // Determine direction of turret movement
-        boolean movingLeft =
-                (power > 0 && POSITIVE_POWER_MOVES_LEFT) ||
-                        (power < 0 && !POSITIVE_POWER_MOVES_LEFT);
+        applySafePower(power);
 
-        // Prevent movement past physical endpoints
-        if (leftTriggered && rightTriggered) {
-            power = 0;
-        }
-        else if (leftTriggered && movingLeft) {
-            power = 0;
-        }
-        else if (rightTriggered && !movingLeft) {
-            power = 0;
-        }
-
-        // Telemetry
-        telemetry.addData("Turret Status", "Tracking AprilTag");
+        telemetry.addData("Turret Status", "Automatic Tracking");
         telemetry.addData("TX", curTX);
         telemetry.addData("Error", error);
         telemetry.addData("P Term", pTerm);
         telemetry.addData("D Term", dTerm);
         telemetry.addData("Motor Power", power);
 
-        // Apply motor power
-        turret.setPower(power);
-
         lastError = error;
         firstDetection = false;
     }
 
+    // MANUAL JOYSTICK CONTROL
+    public void manualControl(double joystickX) {
+
+        resetTimer();
+
+        if (Math.abs(joystickX) < JOYSTICK_DEADBAND) {
+            hold();
+            return;
+        }
+
+        // Positive joystick X = move turret RIGHT
+        double manualPower = joystickX * MANUAL_POWER;
+
+        applySafePower(manualPower);
+
+        telemetry.addData("Turret Status", "MANUAL OVERRIDE");
+        telemetry.addData("Joystick X", joystickX);
+        telemetry.addData("Motor Power", power);
+    }
+
+    // AUTOMATIC BACK-AND-FORTH SEARCH
+    public void search() {
+
+        resetTimer();
+
+        boolean leftTriggered = leftLimit.isPressed();
+        boolean rightTriggered = rightLimit.isPressed();
+
+        // Reverse direction at endpoints
+        if (rightTriggered && searchDirection == 1) {
+            searchDirection = -1;
+        }
+
+        if (leftTriggered && searchDirection == -1) {
+            searchDirection = 1;
+        }
+
+        // Apply slow search power
+        double searchPower = searchDirection * SEARCH_POWER;
+
+        applySafePower(searchPower);
+
+        telemetry.addData("Turret Status", "SEARCHING");
+        telemetry.addData("Search Direction",
+                searchDirection == 1 ? "RIGHT" : "LEFT");
+        telemetry.addData("Motor Power", power);
+    }
+
+    // HOLD POSITION / STOP MOTOR
+    public void hold() {
+
+        resetTimer();
+
+        power = 0;
+        turret.setPower(0);
+    }
+
     // Stop turret when OpMode ends
     public void stop() {
+
         if (turret != null) {
             turret.setPower(0);
         }

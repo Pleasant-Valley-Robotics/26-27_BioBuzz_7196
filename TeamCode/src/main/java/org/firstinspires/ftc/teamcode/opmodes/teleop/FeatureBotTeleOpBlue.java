@@ -31,6 +31,10 @@ public class FeatureBotTeleOpBlue extends OpMode {
     // Initial drivetrain speed
     private final double driveScale = 0.5;
 
+    // Search mode
+    private boolean searchEnabled = false;
+    private boolean previousSearchButton = false;
+
     @Override
     public void init() {
 
@@ -127,7 +131,46 @@ public class FeatureBotTeleOpBlue extends OpMode {
         // 3. TURRET CONTROL
         // --------------------------------
 
-        turret.update(targetX);
+        // Gamepad 2 X toggles search mode
+        boolean searchButton = gamepad2.x;
+
+        if (searchButton && !previousSearchButton) {
+            searchEnabled = !searchEnabled;
+        }
+
+        previousSearchButton = searchButton;
+
+    // Read manual turret joystick
+        double manualInput = gamepad2.right_stick_x;
+
+    // Priority 1: Manual override
+        if (Math.abs(manualInput) > 0.08) {
+
+            turret.manualControl(manualInput);
+
+        }
+    // Priority 2: Automatic AprilTag tracking
+        else if (targetX != null) {
+
+            turret.update(targetX);
+
+        }
+    // Priority 3: Search for AprilTags
+        else if (searchEnabled) {
+
+            turret.search();
+
+        }
+    // Priority 4: Hold position
+        else {
+
+            turret.hold();
+
+        }
+
+        telemetry.addData("Search Enabled", searchEnabled);
+        telemetry.addData("Manual Override",
+                Math.abs(manualInput) > 0.08);
 
         // --------------------------------
         // 4. TELEMETRY
