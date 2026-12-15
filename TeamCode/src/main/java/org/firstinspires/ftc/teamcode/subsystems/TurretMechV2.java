@@ -117,7 +117,7 @@ public class TurretMechV2 {
 
         // Stop movement toward the right endpoint
         if (rightTriggered && !movingLeft && requestedPower != 0) {
-            requestedPower = 0; 
+            requestedPower = 0;
         }
 
         power = requestedPower;
@@ -218,7 +218,7 @@ public class TurretMechV2 {
         telemetry.addData("Motor Power", power);
     }
 
-    // HOLD POSITION / STOP MOTOR
+    //STOP MOTOR
     public void hold() {
 
         resetTimer();
@@ -227,7 +227,7 @@ public class TurretMechV2 {
         turret.setPower(0);
     }
 
-    // Stop turret when OpMode ends
+    // Stop turret when Opmode ends
     public void stop() {
 
         if (turret != null) {
