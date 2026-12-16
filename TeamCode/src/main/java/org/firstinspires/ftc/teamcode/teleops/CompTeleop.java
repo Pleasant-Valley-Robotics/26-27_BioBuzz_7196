@@ -28,6 +28,8 @@
  */
 package org.firstinspires.ftc.teamcode.teleops;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -64,7 +66,7 @@ public class CompTeleop extends OpMode {
     private ElapsedTime runtime = new ElapsedTime();
 
     //This is the desired velocity that we want to use
-    double targetVelocity = 1150.0;
+    double targetVelocity = 1175.0;
     double maxFeederSpeed = 0.3;
     double DRIVE_MULTIPLIER = 0.3;
 //    public MecanumDrive mecanumDrive;
@@ -80,9 +82,10 @@ public class CompTeleop extends OpMode {
     public void init() {
         // This imports the set-up function which defines all the motors and looks for their designated names
         robot.setUpRobot(hardwareMap);
-        robot.launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(125.0, 0.0, 1.0, 15.0));
+        robot.launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        robot.launcher.setVelocityPIDFCoefficients(Robot.launcherPIDF.kP,Robot.launcherPIDF.kI, Robot.launcherPIDF.kD, Robot.launcherPIDF.kF);
         webcam.Camera(hardwareMap); // Hardware mapping the Camera
-
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         waitForStart(); // Waiting for the start button to be pressed
 
         Webcam.initAprilTag(); // Sets up the processors on the camera and sets the resolution
@@ -110,8 +113,9 @@ public class CompTeleop extends OpMode {
         telemetry.addLine("Gamepad 2: Endefectors");
         telemetry.addLine("G2: Right stick is intake - up = intake & down = outtake");
         telemetry.addLine("G2: Left bumper starts the launcher & B stops it");
+        telemetry.addData("Target Velocity", targetVelocity);
         telemetry.addData("Velocity", robot.launcher.getVelocity());
-        telemetry.addData("Velocity Error", 1250.0 - robot.launcher.getVelocity());
+        telemetry.addData("Velocity Error", 1175.0 - robot.launcher.getVelocity());
         telemetry.update();
         //Sets up the drivetrain
         //if (gamepad1.left_bumper) {
@@ -213,7 +217,7 @@ public class CompTeleop extends OpMode {
 //        double currentError = detection.ftcPose.yaw;
 //        double correctionPower = (yawError * kP);
 //
-//        turnPower = Math.max(-0.5, Math.min(0.5, turnPower));
+//        double turnPower = Math.max(-0.5, Math.min(0.5, turnPower));
 //
 //        robot.frontLeftDrive.setPower(-turnPower);
 //        robot.backLeftDrive.setPower(-turnPower);
@@ -221,6 +225,6 @@ public class CompTeleop extends OpMode {
 //        robot.backRightDrive.setPower(turnPower);
 //
 //        lastError = yawError;
-//
-//    }
-}
+    }
+    
+

@@ -14,6 +14,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+@Config
 public class Robot {
     public static DcMotorEx frontLeftDrive;
     public static DcMotorEx frontRightDrive;
@@ -95,20 +96,95 @@ public class Robot {
             }
             double vel = launcher.getVelocity();
             packet.put("Launcher Velocity", vel);
-            if (vel > 1150.0) {
+            if (vel > 1175.0) {
                 double tim = runtime.seconds();
                 packet.put("runtime", tim);
-                launcher.setVelocity(1150.0);
+                launcher.setVelocity(1175.0);
                 new SleepAction(2.0);
                 launcherFeeder.setPower(1.0);
                 startShooting = true;
 
             } else if (!startShooting) {
-                launcher.setVelocity(1150.0);
+                launcher.setVelocity(1175.0);
                 runtime.reset();
                 runtime.startTime();
             }
             if (runtime.seconds() > 2.0) {
+                launcherFeeder.setPower(0.0);
+                launcher.setVelocity(0.0);
+                return false;
+            }
+            return true;
+        }
+    }//End of the shooting function
+    public static class shootBallLil implements Action {
+        public boolean initialized = false;
+        public boolean startShooting = false;
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket packet) {
+            if (!initialized) {
+                initialized = true;
+                startShooting = false;
+                launcher.setVelocity(0.0);
+                launcherFeeder.setPower(0.0);
+                runtime.reset();
+                runtime.startTime();
+            }
+            double vel = launcher.getVelocity();
+            packet.put("Launcher Velocity", vel);
+            if (vel > 1175.0) {
+                double tim = runtime.seconds();
+                packet.put("runtime", tim);
+                launcher.setVelocity(1175.0);
+                new SleepAction(2.0);
+                launcherFeeder.setPower(1.0);
+                startShooting = true;
+
+            } else if (!startShooting) {
+                launcher.setVelocity(1175.0);
+                runtime.reset();
+                runtime.startTime();
+            }
+            if (runtime.seconds() > 0.5) {
+                launcherFeeder.setPower(0.0);
+                launcher.setVelocity(0.0);
+                return false;
+            }
+            return true;
+        }
+    }//End of the shooting function
+
+    public static class shootBallSlow implements Action {
+        public boolean initialized = false;
+        public boolean startShooting = false;
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket packet) {
+            if (!initialized) {
+                initialized = true;
+                startShooting = false;
+                launcher.setVelocity(0.0);
+                launcherFeeder.setPower(0.0);
+                runtime.reset();
+                runtime.startTime();
+            }
+            double vel = launcher.getVelocity();
+            packet.put("Launcher Velocity", vel);
+            if (vel > 1175.0) {
+                double tim = runtime.seconds();
+                packet.put("runtime", tim);
+                launcher.setVelocity(1175.0);
+                new SleepAction(2.0);
+                launcherFeeder.setPower(0.27);
+                startShooting = true;
+
+            } else if (!startShooting) {
+                launcher.setVelocity(1175.0);
+                runtime.reset();
+                runtime.startTime();
+            }
+            if (runtime.seconds() > 4.0) {
                 launcherFeeder.setPower(0.0);
                 launcher.setVelocity(0.0);
                 return false;
@@ -157,5 +233,12 @@ public class Robot {
             return true;
         }
     }//End of the intaking function
+    @Config
+    public static class launcherPIDF {
+        public static double kP = 500.0;
+        public static double kI= 0.0;
+        public static double kD = 10.0;
+        public static double kF = 13.467;
     }
+}
 

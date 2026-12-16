@@ -38,8 +38,8 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
         drive = new MecanumDrive(hardwareMap, initialPose);
         robot.setUpRobot(hardwareMap);
 
-        robot.launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(125.0, 0.0, 2.5, 15.0));
-
+        robot.launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        robot.launcher.setVelocityPIDFCoefficients(Robot.launcherPIDF.kP,Robot.launcherPIDF.kI, Robot.launcherPIDF.kD, Robot.launcherPIDF.kF);
         /*
         This autonomous aims to get 1.5 tips by doing the following actions:
         1) Shooting 3 out of 4 preloaded pollen
@@ -57,14 +57,16 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
                 new SequentialAction(
                         new SleepAction(0.5),
                         new Robot.shootBall(),
+                        new SleepAction(0.1),
+                        new Robot.shootBallLil(),
                         new SleepAction(0.75),
-                        new Robot.shootBall(),
+                        new Robot.shootBallSlow(),
                         new SleepAction(0.75)
                 )
         );
 
         //Approaching the Garden
-        Vector2d intakePosOne = new Vector2d(-61.6597, 46.3874);
+        Vector2d intakePosOne = new Vector2d(-63.6597, 46.3874);
         TrajectoryActionBuilder goToIntakeOne = drive.actionBuilder(drive.localizer.getPose())
                 .strafeToLinearHeading(intakePosOne, Math.toRadians(91.9845))
                 .waitSeconds(0.25);
@@ -77,7 +79,7 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
         );
 
         //Finished intaking the pollen
-        Vector2d intakePosOneClose = new Vector2d(-61.194, 70.9051);
+        Vector2d intakePosOneClose = new Vector2d(-61.194, 73.9051);
         TrajectoryActionBuilder goToIntakeOneClose = drive.actionBuilder(drive.localizer.getPose())
                 .strafeToLinearHeading(intakePosOneClose, Math.toRadians(93.555))
                 .waitSeconds(0.1);
@@ -92,7 +94,7 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
         );
 
         //Un-intake position
-        Vector2d unIntake = new Vector2d(-61.194, 35.9051);
+        Vector2d unIntake = new Vector2d(-61.194, 45.9051);
         TrajectoryActionBuilder goToUnIntake = drive.actionBuilder(drive.localizer.getPose())
                 .strafeToLinearHeading(unIntake, Math.toRadians(93.555))
                 .waitSeconds(0.25);
@@ -105,7 +107,7 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
 
         //Going to shoot at the other cell
 //        Vector2d shootPositionEnd = new Vector2d(63.0476, 35.1774);
-//        TrajectoryActionBuilder goToShootEnd = drive.actionBuilder(drive.localizer.getPose())
+//        TrajectoryActionBuilder goToShootEnd = d+=rive.actionBuilder(drive.localizer.getPose())
 //                .strafeToLinearHeading(shootPositionEnd, Math.toRadians(24.8016))
 //                .waitSeconds(0.1);
 //
@@ -121,7 +123,7 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
 //        );
 
         //Park position
-        Vector2d parkPose = new Vector2d(42.743, 45.6567);
+        Vector2d parkPose = new Vector2d(30.743, 69.6567);
         TrajectoryActionBuilder goToParkPose = drive.actionBuilder(drive.localizer.getPose())
                 .strafeToLinearHeading(parkPose, Math.toRadians(1.5956))
                 .waitSeconds(0.25);

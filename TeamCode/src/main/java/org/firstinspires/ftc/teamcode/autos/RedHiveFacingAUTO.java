@@ -39,8 +39,8 @@ public class RedHiveFacingAUTO extends LinearOpMode {
         drive = new MecanumDrive(hardwareMap, initialPose);
         robot.setUpRobot(hardwareMap);
 
-        robot.launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(125.0, 0.0, 2.5, 15.0));
-
+        robot.launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        robot.launcher.setVelocityPIDFCoefficients(Robot.launcherPIDF.kP,Robot.launcherPIDF.kI, Robot.launcherPIDF.kD, Robot.launcherPIDF.kF);
         /*
         This autonomous aims to get 1.5 tips by doing the following actions:
         1) Shooting 3 out of 4 preloaded pollen
@@ -56,11 +56,11 @@ public class RedHiveFacingAUTO extends LinearOpMode {
         //Start the AUTO by shooting the 3 of the four preloaded pollen
         Actions.runBlocking(
                 new SequentialAction(
-                        new SleepAction(0.3),
+                        new SleepAction(0.2),
                         new Robot.shootBall(),
-                        new SleepAction(0.1),
-                        new Robot.shootBall(),
-                        new SleepAction(0.75)
+                        new SleepAction(0.15),
+                        new Robot.shootBallSlow(),
+                        new SleepAction(0.0)
                 )
         );
 
@@ -78,7 +78,7 @@ public class RedHiveFacingAUTO extends LinearOpMode {
         );
 
         //Finished intaking the pollen
-        Vector2d intakePosOneClose = new Vector2d(59.6098,-64.4207);
+        Vector2d intakePosOneClose = new Vector2d(59.6098,-67.4207);
         TrajectoryActionBuilder goToIntakeOneClose = drive.actionBuilder(drive.localizer.getPose())
                 .strafeToLinearHeading(intakePosOneClose, Math.toRadians(-23.236))
                 .waitSeconds(0.1);
@@ -107,7 +107,7 @@ public class RedHiveFacingAUTO extends LinearOpMode {
         //Going to shoot at the other cell
         Vector2d shootPositionEnd = new Vector2d(-64.5208, -24.0);
         TrajectoryActionBuilder goToShootEnd = drive.actionBuilder(drive.localizer.getPose())
-                .strafeToLinearHeading(shootPositionEnd, Math.toRadians(-162.1357))
+                .strafeToLinearHeading(shootPositionEnd, Math.toRadians(-167.1357))
                 .waitSeconds(0.1);
 
         Actions.runBlocking(
@@ -117,7 +117,7 @@ public class RedHiveFacingAUTO extends LinearOpMode {
                         new Robot.shootBall(),
                         new SleepAction(0.1),
                         new Robot.shootBall(),
-                        new SleepAction(0.75)
+                        new SleepAction(0.0)
                 )
         );
 
