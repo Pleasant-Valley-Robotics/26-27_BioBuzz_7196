@@ -29,12 +29,11 @@ public class FeatureBotTeleOpRed extends OpMode {
     private AprilTagTracker tracker = new AprilTagTracker();
 
     // Initial drivetrain speed
-    private final double driveScale = 0.5;
+    private final double driveScale = 1.0;
 
     // Search mode
     private boolean searchEnabled = false;
     private boolean previousSearchButton = false;
-
     @Override
     public void init() {
 
