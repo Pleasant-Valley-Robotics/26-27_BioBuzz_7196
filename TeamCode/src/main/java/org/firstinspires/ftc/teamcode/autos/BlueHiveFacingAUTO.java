@@ -3,11 +3,16 @@ package org.firstinspires.ftc.teamcode.autos;
 import static org.firstinspires.ftc.teamcode.utility.Storage.alliance;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.roadrunner.AccelConstraint;
+import com.acmerobotics.roadrunner.AngularVelConstraint;
+import com.acmerobotics.roadrunner.MinVelConstraint;
 import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.ProfileAccelConstraint;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.SleepAction;
 import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
 import com.acmerobotics.roadrunner.Vector2d;
+import com.acmerobotics.roadrunner.VelConstraint;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -18,9 +23,18 @@ import org.firstinspires.ftc.teamcode.utility.RoadRunner.MecanumDrive;
 import org.firstinspires.ftc.teamcode.utility.Storage;
 import org.firstinspires.ftc.teamcode.utility.Robot;
 
+import java.util.Arrays;
+
 @Config
 @Autonomous(name = "BlueHiveFacingAUTO", group = "Autonomous")
 public class BlueHiveFacingAUTO extends LinearOpMode {
+    public static double FAST_SPEED = 60;
+    public static double MEDIUM_SPEED = 30;
+    public static double SLOW_SPEED = 15;
+
+    public static double FAST_ACCEL = 60;
+    public static double MEDIUM_ACCEL = 30;
+    public static double SLOW_ACCEL = 15;
     Robot robot = new Robot();
     public static MecanumDrive drive;
 
@@ -38,8 +52,34 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
         drive = new MecanumDrive(hardwareMap, initialPose);
         robot.setUpRobot(hardwareMap);
 
+        VelConstraint fastVelocity = new MinVelConstraint(Arrays.asList(
+                drive.kinematics.new WheelVelConstraint(FAST_SPEED),
+                new AngularVelConstraint(Math.PI)
+        ));
+
+        VelConstraint mediumVelocity = new MinVelConstraint(Arrays.asList(
+                drive.kinematics.new WheelVelConstraint(MEDIUM_SPEED),
+                new AngularVelConstraint(Math.PI)
+        ));
+
+        VelConstraint slowVelocity = new MinVelConstraint(Arrays.asList(
+                drive.kinematics.new WheelVelConstraint(SLOW_SPEED),
+                new AngularVelConstraint(Math.PI)
+        ));
+
+// Acceleration constraints
+        AccelConstraint fastAcceleration =
+                new ProfileAccelConstraint(-FAST_ACCEL, FAST_ACCEL);
+
+        AccelConstraint mediumAcceleration =
+                new ProfileAccelConstraint(-MEDIUM_ACCEL, MEDIUM_ACCEL);
+
+        AccelConstraint slowAcceleration =
+                new ProfileAccelConstraint(-SLOW_ACCEL, SLOW_ACCEL);
+
         robot.launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         robot.launcher.setVelocityPIDFCoefficients(Robot.launcherPIDF.kP,Robot.launcherPIDF.kI, Robot.launcherPIDF.kD, Robot.launcherPIDF.kF);
+
         /*
         This autonomous aims to get 1.5 tips by doing the following actions:
         1) Shooting 3 out of 4 preloaded pollen
@@ -58,17 +98,17 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
                         new SleepAction(0.5),
                         new Robot.shootBall(),
                         new SleepAction(0.1),
-                        new Robot.shootBallLil(),
+                        //new Robot.shootBallLil(),
                         new SleepAction(0.75),
-                        new Robot.shootBallSlow(),
+                        //new Robot.shootBallSlow(),
                         new SleepAction(0.75)
                 )
         );
 
         //Approaching the Garden
-        Vector2d intakePosOne = new Vector2d(-63.6597, 46.3874);
+        Vector2d intakePosOne = new Vector2d(-72.2102, 44.6044);
         TrajectoryActionBuilder goToIntakeOne = drive.actionBuilder(drive.localizer.getPose())
-                .strafeToLinearHeading(intakePosOne, Math.toRadians(91.9845))
+                .strafeToLinearHeading(intakePosOne, Math.toRadians(89.1164), mediumVelocity, mediumAcceleration)
                 .waitSeconds(0.25);
 
         Actions.runBlocking(
@@ -79,9 +119,9 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
         );
 
         //Finished intaking the pollen
-        Vector2d intakePosOneClose = new Vector2d(-61.194, 73.9051);
+        Vector2d intakePosOneClose = new Vector2d(-64.3454, 67.669);
         TrajectoryActionBuilder goToIntakeOneClose = drive.actionBuilder(drive.localizer.getPose())
-                .strafeToLinearHeading(intakePosOneClose, Math.toRadians(93.555))
+                .strafeToLinearHeading(intakePosOneClose, Math.toRadians(89.3653), slowVelocity, slowAcceleration)
                 .waitSeconds(0.1);
 
         Actions.runBlocking(
@@ -94,9 +134,9 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
         );
 
         //Un-intake position
-        Vector2d unIntake = new Vector2d(-61.194, 45.9051);
+        Vector2d unIntake = new Vector2d(-61.194, 50.9051);
         TrajectoryActionBuilder goToUnIntake = drive.actionBuilder(drive.localizer.getPose())
-                .strafeToLinearHeading(unIntake, Math.toRadians(93.555))
+                .strafeToLinearHeading(unIntake, Math.toRadians(93.555), mediumVelocity, mediumAcceleration)
                 .waitSeconds(0.25);
 
         Actions.runBlocking(
@@ -106,21 +146,21 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
         );
 
         //Going to shoot at the other cell
-//        Vector2d shootPositionEnd = new Vector2d(63.0476, 35.1774);
-//        TrajectoryActionBuilder goToShootEnd = d+=rive.actionBuilder(drive.localizer.getPose())
-//                .strafeToLinearHeading(shootPositionEnd, Math.toRadians(24.8016))
-//                .waitSeconds(0.1);
-//
-//        Actions.runBlocking(
-//                new SequentialAction(
-//                        goToShootEnd.build(),
-//                        new SleepAction(0.3),
-//                      //  new Robot.shootBall(),
-//                        new SleepAction(0.1),
-//                     //   new Robot.shootBall(),
-//                        new SleepAction(0.75)
-//                )
-//        );
+        Vector2d shootPositionEnd = new Vector2d(61.918, 36.1551);
+        TrajectoryActionBuilder goToShootEnd = drive.actionBuilder(drive.localizer.getPose())
+                .strafeToLinearHeading(shootPositionEnd, Math.toRadians(24.3073), fastVelocity, fastAcceleration)
+                .waitSeconds(0.1);
+
+        Actions.runBlocking(
+                new SequentialAction(
+                        goToShootEnd.build(),
+                        new SleepAction(0.3),
+                        new Robot.shootBall(),
+                        new SleepAction(0.1),
+                        new Robot.shootBall(),
+                        new SleepAction(0.75)
+                )
+        );
 
         //Park position
         Vector2d parkPose = new Vector2d(30.743, 69.6567);

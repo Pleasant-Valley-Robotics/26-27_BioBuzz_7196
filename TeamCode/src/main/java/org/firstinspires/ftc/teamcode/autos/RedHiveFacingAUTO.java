@@ -3,11 +3,16 @@ package org.firstinspires.ftc.teamcode.autos;
 import static org.firstinspires.ftc.teamcode.utility.Storage.alliance;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.roadrunner.AccelConstraint;
+import com.acmerobotics.roadrunner.AngularVelConstraint;
+import com.acmerobotics.roadrunner.MinVelConstraint;
 import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.ProfileAccelConstraint;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.SleepAction;
 import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
 import com.acmerobotics.roadrunner.Vector2d;
+import com.acmerobotics.roadrunner.VelConstraint;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -18,9 +23,19 @@ import org.firstinspires.ftc.teamcode.utility.RoadRunner.MecanumDrive;
 import org.firstinspires.ftc.teamcode.utility.Robot;
 import org.firstinspires.ftc.teamcode.utility.Storage;
 
+import java.util.Arrays;
+
 @Config
 @Autonomous(name = "RedHiveFacingAUTO", group = "Autonomous")
 public class RedHiveFacingAUTO extends LinearOpMode {
+    public static double FAST_SPEED = 60;
+    public static double MEDIUM_SPEED = 30;
+    public static double SLOW_SPEED = 15;
+
+    public static double FAST_ACCEL = 60;
+    public static double MEDIUM_ACCEL = 30;
+    public static double SLOW_ACCEL = 15;
+
     Robot robot = new Robot();
     public static MecanumDrive drive;
 
@@ -38,6 +53,31 @@ public class RedHiveFacingAUTO extends LinearOpMode {
         Pose2d initialPose = new Pose2d(63.0198, -13.6450, Math.toRadians(-0.4131));
         drive = new MecanumDrive(hardwareMap, initialPose);
         robot.setUpRobot(hardwareMap);
+
+        VelConstraint fastVelocity = new MinVelConstraint(Arrays.asList(
+                drive.kinematics.new WheelVelConstraint(FAST_SPEED),
+                new AngularVelConstraint(Math.PI)
+        ));
+
+        VelConstraint mediumVelocity = new MinVelConstraint(Arrays.asList(
+                drive.kinematics.new WheelVelConstraint(MEDIUM_SPEED),
+                new AngularVelConstraint(Math.PI)
+        ));
+
+        VelConstraint slowVelocity = new MinVelConstraint(Arrays.asList(
+                drive.kinematics.new WheelVelConstraint(SLOW_SPEED),
+                new AngularVelConstraint(Math.PI)
+        ));
+
+// Acceleration constraints
+        AccelConstraint fastAcceleration =
+                new ProfileAccelConstraint(-FAST_ACCEL, FAST_ACCEL);
+
+        AccelConstraint mediumAcceleration =
+                new ProfileAccelConstraint(-MEDIUM_ACCEL, MEDIUM_ACCEL);
+
+        AccelConstraint slowAcceleration =
+                new ProfileAccelConstraint(-SLOW_ACCEL, SLOW_ACCEL);
 
         robot.launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         robot.launcher.setVelocityPIDFCoefficients(Robot.launcherPIDF.kP,Robot.launcherPIDF.kI, Robot.launcherPIDF.kD, Robot.launcherPIDF.kF);
@@ -65,9 +105,9 @@ public class RedHiveFacingAUTO extends LinearOpMode {
         );
 
         //Approaching the Garden
-        Vector2d intakePosOne = new Vector2d(63.6597, -46.3874);
+        Vector2d intakePosOne = new Vector2d(62.3508, -45.4884);
         TrajectoryActionBuilder goToIntakeOne = drive.actionBuilder(drive.localizer.getPose())
-                .strafeToLinearHeading(intakePosOne, Math.toRadians(-90.9845))
+                .strafeToLinearHeading(intakePosOne, Math.toRadians(-90.9916), mediumVelocity, mediumAcceleration)
                 .waitSeconds(0.1);
 
         Actions.runBlocking(
@@ -78,9 +118,9 @@ public class RedHiveFacingAUTO extends LinearOpMode {
         );
 
         //Finished intaking the pollen
-        Vector2d intakePosOneClose = new Vector2d(59.6098,-67.4207);
+        Vector2d intakePosOneClose = new Vector2d(61.4017,-67.6156);
         TrajectoryActionBuilder goToIntakeOneClose = drive.actionBuilder(drive.localizer.getPose())
-                .strafeToLinearHeading(intakePosOneClose, Math.toRadians(-23.236))
+                .strafeToLinearHeading(intakePosOneClose, Math.toRadians(-90.173), slowVelocity, slowAcceleration)
                 .waitSeconds(0.1);
 
         Actions.runBlocking(
@@ -105,9 +145,9 @@ public class RedHiveFacingAUTO extends LinearOpMode {
         );
 
         //Going to shoot at the other cell
-        Vector2d shootPositionEnd = new Vector2d(-64.5208, -24.0);
+        Vector2d shootPositionEnd = new Vector2d(-63.0225, -45.6638);
         TrajectoryActionBuilder goToShootEnd = drive.actionBuilder(drive.localizer.getPose())
-                .strafeToLinearHeading(shootPositionEnd, Math.toRadians(-167.1357))
+                .strafeToLinearHeading(shootPositionEnd, Math.toRadians(-147.069), fastVelocity, fastAcceleration)
                 .waitSeconds(0.1);
 
         Actions.runBlocking(
@@ -124,7 +164,7 @@ public class RedHiveFacingAUTO extends LinearOpMode {
         //Park position
         Vector2d parkPose = new Vector2d(-31.9036, -59.148);
         TrajectoryActionBuilder goToParkPose = drive.actionBuilder(drive.localizer.getPose())
-                .splineTo(parkPose, Math.toRadians(-60.923))
+                .splineTo(parkPose, Math.toRadians(-60.923), mediumVelocity, mediumAcceleration)
                 .waitSeconds(0.25);
 
         Actions.runBlocking(

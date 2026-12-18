@@ -96,20 +96,20 @@ public class Robot {
             }
             double vel = launcher.getVelocity();
             packet.put("Launcher Velocity", vel);
-            if (vel > 1175.0) {
+            if (vel > 1125.0) {
                 double tim = runtime.seconds();
                 packet.put("runtime", tim);
-                launcher.setVelocity(1175.0);
+                launcher.setVelocity(1125.0);
                 new SleepAction(2.0);
-                launcherFeeder.setPower(1.0);
+                launcherFeeder.setPower(0.7);
                 startShooting = true;
 
             } else if (!startShooting) {
-                launcher.setVelocity(1175.0);
+                launcher.setVelocity(1125.0);
                 runtime.reset();
                 runtime.startTime();
             }
-            if (runtime.seconds() > 2.0) {
+            if (runtime.seconds() > 3.0) {
                 launcherFeeder.setPower(0.0);
                 launcher.setVelocity(0.0);
                 return false;
@@ -133,16 +133,16 @@ public class Robot {
             }
             double vel = launcher.getVelocity();
             packet.put("Launcher Velocity", vel);
-            if (vel > 1175.0) {
+            if (vel > 1125.0) {
                 double tim = runtime.seconds();
                 packet.put("runtime", tim);
-                launcher.setVelocity(1175.0);
+                launcher.setVelocity(1125.0);
                 new SleepAction(2.0);
                 launcherFeeder.setPower(1.0);
                 startShooting = true;
 
             } else if (!startShooting) {
-                launcher.setVelocity(1175.0);
+                launcher.setVelocity(1125.0);
                 runtime.reset();
                 runtime.startTime();
             }
@@ -171,16 +171,16 @@ public class Robot {
             }
             double vel = launcher.getVelocity();
             packet.put("Launcher Velocity", vel);
-            if (vel > 1175.0) {
+            if (vel > 1125.0) {
                 double tim = runtime.seconds();
                 packet.put("runtime", tim);
-                launcher.setVelocity(1175.0);
+                launcher.setVelocity(1125.0);
                 new SleepAction(2.0);
                 launcherFeeder.setPower(0.27);
                 startShooting = true;
 
             } else if (!startShooting) {
-                launcher.setVelocity(1175.0);
+                launcher.setVelocity(1125.0);
                 runtime.reset();
                 runtime.startTime();
             }
@@ -214,9 +214,9 @@ public class Robot {
                 double tim = runtime.seconds();
                 packet.put("runtime", tim);
                 intake.setPower(1.0);
-                new SleepAction(0.5);
                 leftFeeder.setPower(1.0);
                 rightFeeder.setPower(1.0);
+                new SleepAction(0.5);
                 startIntaking = true;
 
             } else if (!startIntaking) {
@@ -235,9 +235,9 @@ public class Robot {
     }//End of the intaking function
     @Config
     public static class launcherPIDF {
-        public static double kP = 500.0;
+        public static double kP = 700.0;
         public static double kI= 0.0;
-        public static double kD = 10.0;
+        public static double kD = 12.5;
         public static double kF = 13.467;
     }
 }
