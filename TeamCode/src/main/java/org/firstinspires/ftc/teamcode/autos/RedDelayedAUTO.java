@@ -63,67 +63,67 @@ public class RedDelayedAUTO extends LinearOpMode {
                 )
         );
 
-        //Approaching the Garden
-        Vector2d intakePosOne = new Vector2d(63.6597, -46.3874);
-        TrajectoryActionBuilder goToIntakeOne = drive.actionBuilder(drive.localizer.getPose())
-                .strafeToLinearHeading(intakePosOne, Math.toRadians(-90.9845))
-                .waitSeconds(0.1);
-
-        Actions.runBlocking(
-                new SequentialAction(
-                        goToIntakeOne.build(),
-                        new SleepAction(0.1)
-                )
-        );
-
-        //Finished intaking the pollen
-        Vector2d intakePosOneClose = new Vector2d(59.6098,-64.4207);
-        TrajectoryActionBuilder goToIntakeOneClose = drive.actionBuilder(drive.localizer.getPose())
-                .strafeToLinearHeading(intakePosOneClose, Math.toRadians(-23.236))
-                .waitSeconds(0.1);
-
-        Actions.runBlocking(
-                new SequentialAction(
-                        goToIntakeOneClose.build(),
-                        new SleepAction(0.1),
-                        new Robot.intakeBall(),
-                        new SleepAction(0.0)
-                )
-        );
-
-        //Un-intake position
-        Vector2d unIntake = new Vector2d(59.6098,-58.4207);
-        TrajectoryActionBuilder goToUnIntake = drive.actionBuilder(drive.localizer.getPose())
-                .strafeToLinearHeading(unIntake, Math.toRadians(-93.555))
-                .waitSeconds(0.25);
-
-        Actions.runBlocking(
-                new SequentialAction(
-                        goToUnIntake.build()
-                )
-        );
-
-        //Going to shoot at the other cell
-        Vector2d shootPositionEnd = new Vector2d(-64.5208, -24.0);
-        TrajectoryActionBuilder goToShootEnd = drive.actionBuilder(drive.localizer.getPose())
-                .strafeToLinearHeading(shootPositionEnd, Math.toRadians(-162.1357))
-                .waitSeconds(0.1);
-
-        Actions.runBlocking(
-                new SequentialAction(
-                        goToShootEnd.build(),
-                        new SleepAction(0.3),
-                        new Robot.shootBall(),
-                        new SleepAction(0.1),
-                        new Robot.shootBall(),
-                        new SleepAction(0.75)
-                )
-        );
+//        //Approaching the Garden
+//        Vector2d intakePosOne = new Vector2d(63.6597, -46.3874);
+//        TrajectoryActionBuilder goToIntakeOne = drive.actionBuilder(drive.localizer.getPose())
+//                .strafeToLinearHeading(intakePosOne, Math.toRadians(-90.9845))
+//                .waitSeconds(0.1);
+//
+//        Actions.runBlocking(
+//                new SequentialAction(
+//                        goToIntakeOne.build(),
+//                        new SleepAction(0.1)
+//                )
+//        );
+//
+//        //Finished intaking the pollen
+//        Vector2d intakePosOneClose = new Vector2d(59.6098,-64.4207);
+//        TrajectoryActionBuilder goToIntakeOneClose = drive.actionBuilder(drive.localizer.getPose())
+//                .strafeToLinearHeading(intakePosOneClose, Math.toRadians(-23.236))
+//                .waitSeconds(0.1);
+//
+//        Actions.runBlocking(
+//                new SequentialAction(
+//                        goToIntakeOneClose.build(),
+//                        new SleepAction(0.1),
+//                        new Robot.intakeBall(),
+//                        new SleepAction(0.0)
+//                )
+//        );
+//
+//        //Un-intake position
+//        Vector2d unIntake = new Vector2d(59.6098,-58.4207);
+//        TrajectoryActionBuilder goToUnIntake = drive.actionBuilder(drive.localizer.getPose())
+//                .strafeToLinearHeading(unIntake, Math.toRadians(-93.555))
+//                .waitSeconds(0.25);
+//
+//        Actions.runBlocking(
+//                new SequentialAction(
+//                        goToUnIntake.build()
+//                )
+//        );
+//
+//        //Going to shoot at the other cell
+//        Vector2d shootPositionEnd = new Vector2d(-64.5208, -24.0);
+//        TrajectoryActionBuilder goToShootEnd = drive.actionBuilder(drive.localizer.getPose())
+//                .strafeToLinearHeading(shootPositionEnd, Math.toRadians(-162.1357))
+//                .waitSeconds(0.1);
+//
+//        Actions.runBlocking(
+//                new SequentialAction(
+//                        goToShootEnd.build(),
+//                        new SleepAction(0.3),
+//                        new Robot.shootBall(),
+//                        new SleepAction(0.1),
+//                        new Robot.shootBall(),
+//                        new SleepAction(0.75)
+//                )
+//        );
 
         //Park position
-        Vector2d parkPose = new Vector2d(-31.9036, -59.148);
+        Vector2d parkPose = new Vector2d(-50.8278, -54.6341);
         TrajectoryActionBuilder goToParkPose = drive.actionBuilder(drive.localizer.getPose())
-                .splineTo(parkPose, Math.toRadians(-60.923))
+                .splineTo(parkPose, Math.toRadians(-120.4585))
                 .waitSeconds(0.25);
 
         Actions.runBlocking(

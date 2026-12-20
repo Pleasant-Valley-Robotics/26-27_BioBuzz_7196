@@ -101,7 +101,7 @@ public class Robot {
                 packet.put("runtime", tim);
                 launcher.setVelocity(1125.0);
                 new SleepAction(2.0);
-                launcherFeeder.setPower(0.7);
+                launcherFeeder.setPower(0.5);
                 startShooting = true;
 
             } else if (!startShooting) {
@@ -176,7 +176,7 @@ public class Robot {
                 packet.put("runtime", tim);
                 launcher.setVelocity(1125.0);
                 new SleepAction(2.0);
-                launcherFeeder.setPower(0.27);
+                launcherFeeder.setPower(0.2);
                 startShooting = true;
 
             } else if (!startShooting) {
@@ -184,7 +184,7 @@ public class Robot {
                 runtime.reset();
                 runtime.startTime();
             }
-            if (runtime.seconds() > 4.0) {
+            if (runtime.seconds() > 3.0) {
                 launcherFeeder.setPower(0.0);
                 launcher.setVelocity(0.0);
                 return false;

@@ -98,15 +98,13 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
                         new SleepAction(0.5),
                         new Robot.shootBall(),
                         new SleepAction(0.1),
-                        //new Robot.shootBallLil(),
-                        new SleepAction(0.75),
-                        //new Robot.shootBallSlow(),
+                        new Robot.shootBallSlow(),
                         new SleepAction(0.75)
                 )
         );
 
         //Approaching the Garden
-        Vector2d intakePosOne = new Vector2d(-72.2102, 44.6044);
+        Vector2d intakePosOne = new Vector2d(-72.2102, 13.6450);
         TrajectoryActionBuilder goToIntakeOne = drive.actionBuilder(drive.localizer.getPose())
                 .strafeToLinearHeading(intakePosOne, Math.toRadians(89.1164), mediumVelocity, mediumAcceleration)
                 .waitSeconds(0.25);
@@ -121,7 +119,7 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
         //Finished intaking the pollen
         Vector2d intakePosOneClose = new Vector2d(-64.3454, 67.669);
         TrajectoryActionBuilder goToIntakeOneClose = drive.actionBuilder(drive.localizer.getPose())
-                .strafeToLinearHeading(intakePosOneClose, Math.toRadians(89.3653), slowVelocity, slowAcceleration)
+                .strafeToLinearHeading(intakePosOneClose, Math.toRadians(89.3653), mediumVelocity, mediumAcceleration)
                 .waitSeconds(0.1);
 
         Actions.runBlocking(
@@ -146,9 +144,9 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
         );
 
         //Going to shoot at the other cell
-        Vector2d shootPositionEnd = new Vector2d(61.918, 36.1551);
+        Vector2d shootPositionEnd = new Vector2d(45.0, 52.6802);
         TrajectoryActionBuilder goToShootEnd = drive.actionBuilder(drive.localizer.getPose())
-                .strafeToLinearHeading(shootPositionEnd, Math.toRadians(24.3073), fastVelocity, fastAcceleration)
+                .strafeToLinearHeading(shootPositionEnd, Math.toRadians(48.1364), fastVelocity, fastAcceleration)
                 .waitSeconds(0.1);
 
         Actions.runBlocking(
@@ -157,22 +155,22 @@ public class BlueHiveFacingAUTO extends LinearOpMode {
                         new SleepAction(0.3),
                         new Robot.shootBall(),
                         new SleepAction(0.1),
-                        new Robot.shootBall(),
+                        new Robot.shootBallSlow(),
                         new SleepAction(0.75)
                 )
         );
 
         //Park position
-        Vector2d parkPose = new Vector2d(30.743, 69.6567);
-        TrajectoryActionBuilder goToParkPose = drive.actionBuilder(drive.localizer.getPose())
-                .strafeToLinearHeading(parkPose, Math.toRadians(1.5956))
-                .waitSeconds(0.25);
-
-        Actions.runBlocking(
-                new SequentialAction(
-                        goToParkPose.build()
-                )
-        );
+//        Vector2d parkPose = new Vector2d(30.743, 69.6567);
+//        TrajectoryActionBuilder goToParkPose = drive.actionBuilder(drive.localizer.getPose())
+//                .strafeToLinearHeading(parkPose, Math.toRadians(1.5956))
+//                .waitSeconds(0.25);
+//
+//        Actions.runBlocking(
+//                new SequentialAction(
+//                        goToParkPose.build()
+//                )
+//        );
 
     }// End of OpMode
 
