@@ -21,6 +21,9 @@ public class FeatureBotTeleOpBlue extends OpMode {
     private DcMotorEx backLeftDrive;
     private DcMotorEx backRightDrive;
 
+    //intake
+    DcMotor intakeMotor;
+
     // Limelight
     private Limelight3A limelight;
 
@@ -67,6 +70,11 @@ public class FeatureBotTeleOpBlue extends OpMode {
 
         // Initialize turret
         turret.init(hardwareMap, telemetry);
+
+        //initialize intake
+        intakeMotor = hardwareMap.get(DcMotor.class, "intakeMotor");
+        intakeMotor.setDirection(DcMotor.Direction.FORWARD); //change depending on whether its forward or back
+        intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         // Select BLUE alliance
         tracker.setAlliance(AprilTagTracker.Alliance.BLUE);
