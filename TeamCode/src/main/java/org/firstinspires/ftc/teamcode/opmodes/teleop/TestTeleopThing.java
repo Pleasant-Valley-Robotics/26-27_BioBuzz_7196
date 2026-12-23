@@ -121,6 +121,9 @@ public class TestTeleopThing extends OpMode {
 
     @Override
     public void loop() {
+
+        intakeMotor.setPower(gamepad2.left_stick_y);
+
 //--------------------------------------------------------------------------------------------^-----
 
         if (gamepad2.right_bumper && !didIShoot) {
@@ -133,8 +136,17 @@ public class TestTeleopThing extends OpMode {
             frontShooterMotor.setVelocity(shooterVelocity);
             backShooterMotor.setVelocity(shooterVelocity);
 
-            while (frontShooterMotor.getVelocity() != shooterVelocity || backShooterMotor.getVelocity() != shooterVelocity) {
-                shooterServo.setPower(0.0);
+            if (shouldIShoot) {
+                frontShooterMotor.setVelocity(shooterVelocity);
+                backShooterMotor.setVelocity(shooterVelocity);
+
+                // Non-blocking check: Spin feeder servo when motors reach ~90% speed
+                if (Math.abs(frontShooterMotor.getVelocity()) >= shooterVelocity * 0.9 &&
+                        Math.abs(backShooterMotor.getVelocity()) >= shooterVelocity * 0.9) {
+                    shooterServo.setPower(0.75);
+                } else {
+                    shooterServo.setPower(0.0);
+                }
             }
 
             shooterServo.setPower(0.75);
@@ -282,5 +294,13 @@ public class TestTeleopThing extends OpMode {
 
         // Stop turret
         turret.stop();
+
+        //Shooter stop and intake stop
+        intakeMotor.setPower(0);
+        backShooterMotor.setPower(0);
+        frontShooterMotor.setPower(0);
+        shooterServo.setPower(0);
+
+
     }
 }

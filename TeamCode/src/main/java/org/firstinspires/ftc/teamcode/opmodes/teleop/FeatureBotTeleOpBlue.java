@@ -95,6 +95,8 @@ public class FeatureBotTeleOpBlue extends OpMode {
     @Override
     public void loop() {
 
+        intakeMotor.setPower(gamepad2.left_stick_y);
+
         // --------------------------------
         // 1. DRIVETRAIN CONTROL
         // --------------------------------

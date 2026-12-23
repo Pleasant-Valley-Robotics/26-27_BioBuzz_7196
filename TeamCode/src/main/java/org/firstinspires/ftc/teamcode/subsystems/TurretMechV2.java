@@ -15,6 +15,7 @@ public class TurretMechV2 {
 
     // Magnetic limit switches
     private TouchSensor leftLimit;
+    
     private TouchSensor rightLimit;
 
     // Positive motor power moves RIGHT
