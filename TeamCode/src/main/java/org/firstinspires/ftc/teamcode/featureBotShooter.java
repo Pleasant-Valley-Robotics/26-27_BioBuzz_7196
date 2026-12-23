@@ -12,8 +12,8 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 @TeleOp
 public class featureBotShooter extends OpMode {
 
-    DcMotorEx shooterWheel1;
-    DcMotorEx shooterWheel2;
+    DcMotorEx backShooterMotor;
+    DcMotorEx frontShooterMotor;
     boolean shouldIShoot = false;
     boolean didIShoot = false;
 
@@ -24,13 +24,13 @@ public class featureBotShooter extends OpMode {
 
     @Override
     public void init() {
-        shooterWheel1 = hardwareMap.get(DcMotorEx.class, "shooterWheel1");
-        shooterWheel1.setDirection(DcMotorEx.Direction.REVERSE);
-        shooterWheel1.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        backShooterMotor = hardwareMap.get(DcMotorEx.class, "shooterWheel1");
+        backShooterMotor.setDirection(DcMotorEx.Direction.REVERSE);
+        backShooterMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
 
-        shooterWheel2 = hardwareMap.get(DcMotorEx.class, "shooterWheel2");
-        shooterWheel2.setDirection(DcMotorEx.Direction.REVERSE);
-        shooterWheel2.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        frontShooterMotor = hardwareMap.get(DcMotorEx.class, "shooterWheel2");
+        frontShooterMotor.setDirection(DcMotorEx.Direction.REVERSE);
+        frontShooterMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         this.telemetry = telemetry;
 
 
@@ -46,11 +46,11 @@ public class featureBotShooter extends OpMode {
         didIShoot = gamepad2.right_bumper;
 
         if (shouldIShoot) {
-            shooterWheel1.setVelocity(shooterVelocity);
-            shooterWheel2.setVelocity(shooterVelocity);
+            backShooterMotor.setVelocity(shooterVelocity);
+            frontShooterMotor.setVelocity(shooterVelocity);
         } else {
-            shooterWheel1.setPower(0.0);
-            shooterWheel2.setPower(0.0);
+            backShooterMotor.setPower(0.0);
+            frontShooterMotor.setPower(0.0);
         }
 
         if (gamepad2.dpad_up && !dpadUpChangeRecently) {
