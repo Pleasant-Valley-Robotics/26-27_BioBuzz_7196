@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.IMU;
@@ -21,6 +22,7 @@ public class TotalTeleOp extends OpMode {
     //Shooter variables:
     DcMotorEx shooterWheel1;
     DcMotorEx shooterWheel2;
+    CRServo shooterServo;
     boolean shouldIShoot = false;
     boolean didIShoot = false;
     double shooterVelocity = 1200;
@@ -39,6 +41,7 @@ public class TotalTeleOp extends OpMode {
         frontRightDrive =hardwareMap.get(DcMotorEx.class, "frontRightDrive");
         backLeftDrive = hardwareMap.get(DcMotorEx.class, "backLeftDrive");
         backRightDrive = hardwareMap.get(DcMotorEx.class, "backRightDrive");
+
 
 
         // We set the left motors in reverse which is needed for drive trains where the left
@@ -63,6 +66,8 @@ public class TotalTeleOp extends OpMode {
         shooterWheel2 = hardwareMap.get(DcMotorEx.class, "shooterWheel2");
         shooterWheel2.setDirection(DcMotorEx.Direction.REVERSE);
         shooterWheel2.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+
+        shooterServo = hardwareMap.get(CRServo.class, "shooterServo");
         this.telemetry = telemetry;
 
         imu = hardwareMap.get(IMU.class, "imu");
@@ -111,9 +116,12 @@ public class TotalTeleOp extends OpMode {
         if (shouldIShoot) {
             shooterWheel1.setVelocity(shooterVelocity);
             shooterWheel2.setVelocity(shooterVelocity);
+            shooterServo.setPower(0.75);
+
         } else {
             shooterWheel1.setVelocity(0.0);
             shooterWheel2.setVelocity(0.0);
+            shooterServo.setPower(0.0);
         }
 
         if (gamepad2.dpad_up && !dpadUpChangeRecently) {
