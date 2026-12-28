@@ -6,6 +6,7 @@ import com.qualcomm.hardware.limelightvision.LLResult;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
@@ -21,6 +22,16 @@ public class FeatureBotTeleOpRed extends OpMode {
     private DcMotorEx frontRightDrive;
     private DcMotorEx backLeftDrive;
     private DcMotorEx backRightDrive;
+    DcMotorEx backShooterMotor;
+    DcMotorEx frontShooterMotor;
+    CRServo shooterServo;
+    boolean shouldIShoot = false;
+    boolean didIShoot = false;
+    double pollenShooterVelocity = 1300;
+    double nectarShooterVelocity = 1600;
+
+    //   boolean dpadUpChangeRecently = false;
+ //   boolean dpadDownChangeRecently = false;
 
     //intake
     DcMotor intakeMotor;
@@ -83,6 +94,17 @@ public class FeatureBotTeleOpRed extends OpMode {
         frontRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        backShooterMotor = hardwareMap.get(DcMotorEx.class, "backShooterMotor");
+        backShooterMotor.setDirection(DcMotorEx.Direction.REVERSE);
+        backShooterMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+
+        frontShooterMotor = hardwareMap.get(DcMotorEx.class, "frontShooterMotor");
+        frontShooterMotor.setDirection(DcMotorEx.Direction.REVERSE);
+        frontShooterMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+
+        shooterServo = hardwareMap.get(CRServo.class, "shooterServo");
+        shooterServo.setDirection(DcMotorEx.Direction.REVERSE);
 
         // Initialize Limelight
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
@@ -175,6 +197,57 @@ public class FeatureBotTeleOpRed extends OpMode {
         Double targetX = tracker.getTargetX(result);
         double[] py = (result != null) ? result.getPythonOutput() : null;
 
+        if (gamepad2.right_bumper && !didIShoot) {
+            shouldIShoot = !shouldIShoot;
+        }
+
+        didIShoot = gamepad2.right_bumper;
+
+        if (shouldIShoot) {
+            if(pollen.seesPollen()) {
+                frontShooterMotor.setVelocity(pollenShooterVelocity);
+                backShooterMotor.setVelocity(pollenShooterVelocity);
+            }
+            else{
+                frontShooterMotor.setVelocity(nectarShooterVelocity);
+                backShooterMotor.setVelocity(nectarShooterVelocity);
+            }
+            shooterServo.setPower(0.75);
+
+        } else {
+            frontShooterMotor.setVelocity(0.0);
+            backShooterMotor.setVelocity(0.0);
+
+            shooterServo.setPower(0.0);
+        }
+
+//
+//        bool ToggleShooting = false;
+//        if(gamepad1.aWasPressed())
+//        {
+//            ToggleShooting = !ToggleShooting;
+//        }
+
+//        if (gamepad2.dpad_up && !dpadUpChangeRecently) {
+//            pollenShooterVelocity += 100;
+//
+//        }
+//        if (gamepad2.dpad_down && !dpadDownChangeRecently) {
+//            pollenShooterVelocity -= 100;
+//        }
+//
+//        dpadUpChangeRecently = gamepad2.dpad_up;
+//        dpadDownChangeRecently = gamepad2.dpad_down;
+//
+//        //max is 6000
+//        if (pollenShooterVelocity > 2000) {
+//            pollenShooterVelocity = 2000;
+//        }
+//        if (pollenShooterVelocity < 100) {
+//            pollenShooterVelocity = 100;
+ //       }
+
+
         // --------------------------------
         // 3. TURRET CONTROL
         // --------------------------------
@@ -229,6 +302,8 @@ public class FeatureBotTeleOpRed extends OpMode {
         // --------------------------------
         // 4. TELEMETRY
         // --------------------------------
+        telemetry.addData("Shooter Velocity: ", frontShooterMotor.getVelocity());
+        telemetry.addData("Shooter", shouldIShoot);
 
         telemetry.addData("Alliance", "RED");
         telemetry.addData("Target TX", targetX == null ? "None" : targetX);
