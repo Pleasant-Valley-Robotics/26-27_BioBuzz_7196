@@ -33,7 +33,7 @@ public class FeatureBotTeleOpRed extends OpMode {
     private AprilTagTracker tracker = new AprilTagTracker();
 
     // Initial drivetrain speed
-    private final double driveScale = 1.0;
+    private final double driveScale = 0.75;
 
     // Search mode
     private boolean searchEnabled = false;
@@ -166,6 +166,7 @@ public class FeatureBotTeleOpRed extends OpMode {
         LLResult result = limelight.getLatestResult();
 
         Double targetX = tracker.getTargetX(result);
+        double[] py = (result != null) ? result.getPythonOutput() : null;
 
         // --------------------------------
         // 3. TURRET CONTROL
@@ -189,19 +190,25 @@ public class FeatureBotTeleOpRed extends OpMode {
             turret.manualControl(manualInput);
 
         }
-// Priority 2: Automatic AprilTag tracking
+// Priority 2: Lock onto bearing 0 using Python cluster bearing
+        else if (py != null && py.length >= 8 && py[CLUSTER_ID] >= 0) {
+
+            turret.update(py[BEARING]);
+
+        }
+// Priority 3: Automatic AprilTag tracking
         else if (targetX != null) {
 
             turret.update(targetX);
 
         }
-// Priority 3: Search for AprilTags
+// Priority 4: Search for AprilTags
         else if (searchEnabled) {
 
             turret.search();
 
         }
-// Priority 4: Hold position
+// Priority 5: Hold position
         else {
 
             turret.hold();
@@ -225,7 +232,6 @@ public class FeatureBotTeleOpRed extends OpMode {
         telemetry.addData("BR Power", backRightPower * driveScale);
 
 
-        double[] py = (result != null) ? result.getPythonOutput() : null;
         if (py != null && py.length >= 8 && py[CLUSTER_ID] >= 0) {
             telemetry.addData("Cluster", "%d  (%d/4 tags)", (int) py[CLUSTER_ID], (int) py[NUM_TAGS]);
             telemetry.addData("Range (in)", "%.1f", py[RANGE]);
@@ -235,6 +241,8 @@ public class FeatureBotTeleOpRed extends OpMode {
             telemetry.addData("Sticker pitch", "%.1f°", py[STICKER_PITCH]);
             telemetry.addData("Roll", "%.1f°  %s", py[ROLL],
                     Math.abs(py[ROLL]) < 90 ? "right-side up" : "upside down");
+
+
         } else {
             telemetry.addLine("No cluster");
         }
