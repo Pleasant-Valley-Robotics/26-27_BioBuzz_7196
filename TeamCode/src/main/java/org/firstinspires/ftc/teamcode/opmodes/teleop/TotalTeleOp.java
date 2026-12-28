@@ -12,7 +12,10 @@ public class TotalTeleOp extends OpMode {
     //Shooter stuff:
     DcMotorEx backShooterMotor;
     DcMotorEx frontShooterMotor;
+
     CRServo shooterServo;
+
+    //shooter variables
     boolean shouldIShoot = false;
     boolean didIShoot = false;
     double shooterVelocity = 1200;
