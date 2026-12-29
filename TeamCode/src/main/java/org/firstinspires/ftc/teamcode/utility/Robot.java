@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 @Config
@@ -26,6 +27,7 @@ public class Robot {
     public static CRServo leftFeeder;
     public static CRServo rightFeeder;
     public static CRServo launcherFeeder;
+    public static Servo depollinator;
 
     public IMU imu;
     public static ElapsedTime runtime = new ElapsedTime();
@@ -46,7 +48,7 @@ public class Robot {
         leftFeeder = hardwareMap.get(CRServo.class, "leftFeeder");
         rightFeeder = hardwareMap.get(CRServo.class, "rightFeeder");
         launcherFeeder = hardwareMap.get(CRServo.class, "launcherFeeder");
-
+        depollinator = hardwareMap.get(Servo.class,"depollinator");
         //This sets the direction of the motors to ensure they're moving in the correct direction
         backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
         frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
@@ -91,6 +93,7 @@ public class Robot {
                 startShooting = false;
                 launcher.setVelocity(0.0);
                 launcherFeeder.setPower(0.0);
+                depollinator.setPosition(0.0);
                 runtime.reset();
                 runtime.startTime();
             }
@@ -128,6 +131,7 @@ public class Robot {
                 startShooting = false;
                 launcher.setVelocity(0.0);
                 launcherFeeder.setPower(0.0);
+                depollinator.setPosition(0.0);
                 runtime.reset();
                 runtime.startTime();
             }
@@ -166,6 +170,7 @@ public class Robot {
                 startShooting = false;
                 launcher.setVelocity(0.0);
                 launcherFeeder.setPower(0.0);
+                depollinator.setPosition(0.0);
                 runtime.reset();
                 runtime.startTime();
             }
@@ -205,6 +210,7 @@ public class Robot {
                 intake.setPower(0.0);
                 leftFeeder.setPower(0.0);
                 rightFeeder.setPower(0.0);
+                depollinator.setPosition(0.0);
                 runtime.reset();
                 runtime.startTime();
             }

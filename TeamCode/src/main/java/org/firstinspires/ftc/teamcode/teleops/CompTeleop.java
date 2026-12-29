@@ -127,7 +127,12 @@ public class CompTeleop extends OpMode {
         } else if (gamepad1.dpad_right) {
             Webcam.visionPortal.resumeStreaming();
         }
-
+        if (gamepad2.x) {
+            robot.depollinator.setPosition(0.567);
+        }
+        if (gamepad2.y) {
+            robot.depollinator.setPosition(0.0);
+        }
         //Increases the velocity based on the current target Velocity
         if (gamepad2.dpad_up){
             robot.launcher.setVelocity(targetVelocity + 50.0);
