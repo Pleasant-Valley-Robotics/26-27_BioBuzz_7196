@@ -29,8 +29,8 @@ public class FeatureBotTeleOpRed extends OpMode {
     Servo depollinator;
     boolean shouldIShoot = false;
     boolean didIShoot = false;
-    double pollenShooterVelocity = 1170;
-    double nectarShooterVelocity = 1250;
+    double pollenShooterVelocity = 1300;
+    double nectarShooterVelocity = 1550;
 
     //   boolean dpadUpChangeRecently = false;
  //   boolean dpadDownChangeRecently = false;
@@ -98,17 +98,17 @@ public class FeatureBotTeleOpRed extends OpMode {
         backRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         backShooterMotor = hardwareMap.get(DcMotorEx.class, "backShooterMotor");
-        backShooterMotor.setDirection(DcMotorEx.Direction.REVERSE);
+        backShooterMotor.setDirection(DcMotorEx.Direction.FORWARD);
         backShooterMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         backShooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         frontShooterMotor = hardwareMap.get(DcMotorEx.class, "frontShooterMotor");
-        frontShooterMotor.setDirection(DcMotorEx.Direction.REVERSE);
+        frontShooterMotor.setDirection(DcMotorEx.Direction.FORWARD);
         frontShooterMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         frontShooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         shooterServo = hardwareMap.get(CRServo.class, "shooterServo");
-        shooterServo.setDirection(DcMotorEx.Direction.REVERSE);
+        shooterServo.setDirection(DcMotorEx.Direction.FORWARD);
 
         depollinator = hardwareMap.get(Servo.class, "depollinator");
         depollinator.setPosition(0.0);
