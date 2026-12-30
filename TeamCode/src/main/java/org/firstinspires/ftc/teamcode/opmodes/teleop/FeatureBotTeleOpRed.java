@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.subsystems.TurretMechV2;
 import org.firstinspires.ftc.teamcode.subsystems.AprilTagTracker;
@@ -25,10 +26,11 @@ public class FeatureBotTeleOpRed extends OpMode {
     DcMotorEx backShooterMotor;
     DcMotorEx frontShooterMotor;
     CRServo shooterServo;
+    Servo depollinator;
     boolean shouldIShoot = false;
     boolean didIShoot = false;
-    double pollenShooterVelocity = 1300;
-    double nectarShooterVelocity = 1600;
+    double pollenShooterVelocity = 1170;
+    double nectarShooterVelocity = 1250;
 
     //   boolean dpadUpChangeRecently = false;
  //   boolean dpadDownChangeRecently = false;
@@ -98,13 +100,19 @@ public class FeatureBotTeleOpRed extends OpMode {
         backShooterMotor = hardwareMap.get(DcMotorEx.class, "backShooterMotor");
         backShooterMotor.setDirection(DcMotorEx.Direction.REVERSE);
         backShooterMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        backShooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         frontShooterMotor = hardwareMap.get(DcMotorEx.class, "frontShooterMotor");
         frontShooterMotor.setDirection(DcMotorEx.Direction.REVERSE);
         frontShooterMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        frontShooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         shooterServo = hardwareMap.get(CRServo.class, "shooterServo");
         shooterServo.setDirection(DcMotorEx.Direction.REVERSE);
+
+        depollinator = hardwareMap.get(Servo.class, "depollinator");
+        depollinator.setPosition(0.0);
+
 
         // Initialize Limelight
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
@@ -207,6 +215,7 @@ public class FeatureBotTeleOpRed extends OpMode {
             if(pollen.seesPollen()) {
                 frontShooterMotor.setVelocity(pollenShooterVelocity);
                 backShooterMotor.setVelocity(pollenShooterVelocity);
+
             }
             else{
                 frontShooterMotor.setVelocity(nectarShooterVelocity);
@@ -246,8 +255,12 @@ public class FeatureBotTeleOpRed extends OpMode {
 //        if (pollenShooterVelocity < 100) {
 //            pollenShooterVelocity = 100;
  //       }
-
-
+        if(gamepad2.y){
+            depollinator.setPosition(-0.87);
+        };
+        if(gamepad2.a){
+            depollinator.setPosition(0.0);
+        }
         // --------------------------------
         // 3. TURRET CONTROL
         // --------------------------------
