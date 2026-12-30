@@ -29,8 +29,8 @@ public class FeatureBotTeleOpRed extends OpMode {
     Servo depollinator;
     boolean shouldIShoot = false;
     boolean didIShoot = false;
-    double pollenShooterVelocity = 1300;
-    double nectarShooterVelocity = 1550;
+    double pollenShooterVelocity = 1700;
+    double nectarShooterVelocity = 1700;
 
     //   boolean dpadUpChangeRecently = false;
  //   boolean dpadDownChangeRecently = false;
@@ -166,7 +166,7 @@ public class FeatureBotTeleOpRed extends OpMode {
         // 1. DRIVETRAIN CONTROL
         // --------------------------------
 
-        intakeMotor.setPower(gamepad2.left_stick_y);
+        intakeMotor.setPower(gamepad2.left_stick_y/1.2);
 
         double axial = -gamepad1.left_stick_y;
         double lateral = gamepad1.left_stick_x;
