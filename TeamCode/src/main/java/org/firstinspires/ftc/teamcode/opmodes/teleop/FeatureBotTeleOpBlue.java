@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.subsystems.TurretMechV2;
 import org.firstinspires.ftc.teamcode.subsystems.AprilTagTracker;
@@ -38,6 +39,19 @@ public class FeatureBotTeleOpBlue extends OpMode {
     private boolean searchEnabled = false;
     private boolean previousSearchButton = false;
 
+    // Index of the Python pipeline in the Limelight web UI.
+    private static final int CLUSTER_PIPELINE = 3;
+
+    // Camera pitch in degrees, + = tilted up (0 = level, 90 = straight up).
+    private static final double CAMERA_PITCH_DEG = 30.0;
+
+    // Python input [1] values
+    private static final double ANY = 0, BLUE = 1, RED = 2;
+
+    // python layout (must match apriltag_cluster.py)
+    private static final int CLUSTER_ID = 0, NUM_TAGS = 1, RANGE = 2, BEARING = 3,
+            HEIGHT = 4, ELEVATION = 5, STICKER_PITCH = 6, ROLL = 7;
+
     @Override
     public void init() {
 
@@ -67,6 +81,19 @@ public class FeatureBotTeleOpBlue extends OpMode {
 
         // Initialize Limelight
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        limelight.pipelineSwitch(CLUSTER_PIPELINE);
+        limelight.start();
+
+        double alliance = BLUE;
+        if (gamepad1.b) alliance = RED;
+        if (gamepad1.x) alliance = BLUE;
+        if (gamepad1.a) alliance = ANY;
+        telemetry.addData("Alliance (B red / X blue / A any)",
+                    alliance == RED ? "RED" : alliance == BLUE ? "BLUE" : "ANY");
+        telemetry.update();
+
+        // Inputs: [0] 1 = inputs valid, [1] alliance, [2] camera pitch in degrees
+        limelight.updatePythonInputs(new double[] {1, alliance, CAMERA_PITCH_DEG, 0, 0, 0, 0, 0});
 
         // Initialize turret
         turret.init(hardwareMap, telemetry);
@@ -136,6 +163,7 @@ public class FeatureBotTeleOpBlue extends OpMode {
         LLResult result = limelight.getLatestResult();
 
         Double targetX = tracker.getTargetX(result);
+        double[] py = (result != null) ? result.getPythonOutput() : null;
 
         // --------------------------------
         // 3. TURRET CONTROL
@@ -150,28 +178,34 @@ public class FeatureBotTeleOpBlue extends OpMode {
 
         previousSearchButton = searchButton;
 
-    // Read manual turret joystick
+        // Read manual turret joystick
         double manualInput = gamepad2.right_stick_x;
 
-    // Priority 1: Manual override
+        // Priority 1: Manual override
         if (Math.abs(manualInput) > 0.08) {
 
             turret.manualControl(manualInput);
 
         }
-    // Priority 2: Automatic AprilTag tracking
+        // Priority 2: Lock onto bearing 0 using Python cluster bearing
+        else if (py != null && py.length >= 8 && py[CLUSTER_ID] >= 0) {
+
+            turret.update(py[BEARING]);
+
+        }
+        // Priority 3: Automatic AprilTag tracking
         else if (targetX != null) {
 
             turret.update(targetX);
 
         }
-    // Priority 3: Search for AprilTags
+        // Priority 4: Search for AprilTags
         else if (searchEnabled) {
 
             turret.search();
 
         }
-    // Priority 4: Hold position
+        // Priority 5: Hold position
         else {
 
             turret.hold();
@@ -194,6 +228,19 @@ public class FeatureBotTeleOpBlue extends OpMode {
         telemetry.addData("BL Power", backLeftPower * driveScale);
         telemetry.addData("BR Power", backRightPower * driveScale);
 
+        if (py != null && py.length >= 8 && py[CLUSTER_ID] >= 0) {
+            telemetry.addData("Cluster", "%d  (%d/4 tags)", (int) py[CLUSTER_ID], (int) py[NUM_TAGS]);
+            telemetry.addData("Range (in)", "%.1f", py[RANGE]);
+            telemetry.addData("Bearing (+ left)", "%.2f°", py[BEARING]);
+            telemetry.addData("Height (in)", "%.1f", py[HEIGHT]);
+            telemetry.addData("Elevation", "%.2f°", py[ELEVATION]);
+            telemetry.addData("Sticker pitch", "%.1f°", py[STICKER_PITCH]);
+            telemetry.addData("Roll", "%.1f°  %s", py[ROLL],
+                    Math.abs(py[ROLL]) < 90 ? "right-side up" : "upside down");
+
+        } else {
+            telemetry.addLine("No cluster");
+        }
         telemetry.update();
     }
 

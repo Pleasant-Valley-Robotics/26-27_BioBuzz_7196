@@ -6,11 +6,13 @@ import com.qualcomm.hardware.limelightvision.LLResult;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.teamcode.subsystems.TurretMechV2;
 import org.firstinspires.ftc.teamcode.subsystems.AprilTagTracker;
+import org.firstinspires.ftc.teamcode.subsystems.PollenDetector;
 
 @TeleOp(name = "Feature Bot TeleOp RED", group = "Feature Bot")
 public class FeatureBotTeleOpRed extends OpMode {
@@ -20,6 +22,16 @@ public class FeatureBotTeleOpRed extends OpMode {
     private DcMotorEx frontRightDrive;
     private DcMotorEx backLeftDrive;
     private DcMotorEx backRightDrive;
+    DcMotorEx backShooterMotor;
+    DcMotorEx frontShooterMotor;
+    CRServo shooterServo;
+    boolean shouldIShoot = false;
+    boolean didIShoot = false;
+    double pollenShooterVelocity = 1300;
+    double nectarShooterVelocity = 1600;
+
+    //   boolean dpadUpChangeRecently = false;
+ //   boolean dpadDownChangeRecently = false;
 
     //intake
     DcMotor intakeMotor;
@@ -32,12 +44,30 @@ public class FeatureBotTeleOpRed extends OpMode {
     private TurretMechV2 turret = new TurretMechV2();
     private AprilTagTracker tracker = new AprilTagTracker();
 
+    // Webcam pollen (yellow) detector
+    private PollenDetector pollen = new PollenDetector();
+
     // Initial drivetrain speed
-    private final double driveScale = 1.0;
+    private final double driveScale = 0.75;
 
     // Search mode
     private boolean searchEnabled = false;
     private boolean previousSearchButton = false;
+    // Index of the Python pipeline in the Limelight web UI.
+    private static final int CLUSTER_PIPELINE = 3;
+
+    // Camera pitch in degrees, + = tilted up (0 = level, 90 = straight up).
+    // Measure this on the robot.
+    private static final double CAMERA_PITCH_DEG = 30.0;
+
+    // Python input [1] values
+    private static final double ANY = 0, BLUE = 1, RED = 2;
+
+    // python layout (must match apriltag_cluster.py). Distances are in inches,
+    // angles in degrees: use Math.toRadians() before Math.sin/cos/tan.
+    private static final int CLUSTER_ID = 0, NUM_TAGS = 1, RANGE = 2, BEARING = 3,
+            HEIGHT = 4, ELEVATION = 5, STICKER_PITCH = 6, ROLL = 7;
+
     @Override
     public void init() {
 
@@ -65,11 +95,39 @@ public class FeatureBotTeleOpRed extends OpMode {
         backLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+        backShooterMotor = hardwareMap.get(DcMotorEx.class, "backShooterMotor");
+        backShooterMotor.setDirection(DcMotorEx.Direction.REVERSE);
+        backShooterMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+
+        frontShooterMotor = hardwareMap.get(DcMotorEx.class, "frontShooterMotor");
+        frontShooterMotor.setDirection(DcMotorEx.Direction.REVERSE);
+        frontShooterMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+
+        shooterServo = hardwareMap.get(CRServo.class, "shooterServo");
+        shooterServo.setDirection(DcMotorEx.Direction.REVERSE);
+
         // Initialize Limelight
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        limelight.pipelineSwitch(CLUSTER_PIPELINE);
+        limelight.start();
+
+        double alliance = ANY;
+        if (gamepad1.b) alliance = RED;
+        if (gamepad1.x) alliance = BLUE;
+        if (gamepad1.a) alliance = ANY;
+        telemetry.addData("Alliance (B red / X blue / A any)",
+                    alliance == RED ? "RED" : alliance == BLUE ? "BLUE" : "ANY");
+        telemetry.update();
+
+        // Inputs: [0] 1 = inputs valid (0 makes the script use its own defaults),
+        // [1] alliance, [2] camera pitch in degrees
+        limelight.updatePythonInputs(new double[] {1, alliance, CAMERA_PITCH_DEG, 0, 0, 0, 0, 0});
 
         // Initialize turret
         turret.init(hardwareMap, telemetry);
+
+        // Initialize pollen detector (call only once)
+        pollen.init(hardwareMap);
 
         //initialize intake
         intakeMotor = hardwareMap.get(DcMotor.class, "intakeMotor");
@@ -137,6 +195,58 @@ public class FeatureBotTeleOpRed extends OpMode {
         LLResult result = limelight.getLatestResult();
 
         Double targetX = tracker.getTargetX(result);
+        double[] py = (result != null) ? result.getPythonOutput() : null;
+
+        if (gamepad2.right_bumper && !didIShoot) {
+            shouldIShoot = !shouldIShoot;
+        }
+
+        didIShoot = gamepad2.right_bumper;
+
+        if (shouldIShoot) {
+            if(pollen.seesPollen()) {
+                frontShooterMotor.setVelocity(pollenShooterVelocity);
+                backShooterMotor.setVelocity(pollenShooterVelocity);
+            }
+            else{
+                frontShooterMotor.setVelocity(nectarShooterVelocity);
+                backShooterMotor.setVelocity(nectarShooterVelocity);
+            }
+            shooterServo.setPower(0.75);
+
+        } else {
+            frontShooterMotor.setVelocity(0.0);
+            backShooterMotor.setVelocity(0.0);
+
+            shooterServo.setPower(0.0);
+        }
+
+//
+//        bool ToggleShooting = false;
+//        if(gamepad1.aWasPressed())
+//        {
+//            ToggleShooting = !ToggleShooting;
+//        }
+
+//        if (gamepad2.dpad_up && !dpadUpChangeRecently) {
+//            pollenShooterVelocity += 100;
+//
+//        }
+//        if (gamepad2.dpad_down && !dpadDownChangeRecently) {
+//            pollenShooterVelocity -= 100;
+//        }
+//
+//        dpadUpChangeRecently = gamepad2.dpad_up;
+//        dpadDownChangeRecently = gamepad2.dpad_down;
+//
+//        //max is 6000
+//        if (pollenShooterVelocity > 2000) {
+//            pollenShooterVelocity = 2000;
+//        }
+//        if (pollenShooterVelocity < 100) {
+//            pollenShooterVelocity = 100;
+ //       }
+
 
         // --------------------------------
         // 3. TURRET CONTROL
@@ -160,19 +270,25 @@ public class FeatureBotTeleOpRed extends OpMode {
             turret.manualControl(manualInput);
 
         }
-// Priority 2: Automatic AprilTag tracking
+// Priority 2: Lock onto bearing 0 using Python cluster bearing
+        else if (py != null && py.length >= 8 && py[CLUSTER_ID] >= 0) {
+
+            turret.update(py[BEARING]);
+
+        }
+// Priority 3: Automatic AprilTag tracking
         else if (targetX != null) {
 
             turret.update(targetX);
 
         }
-// Priority 3: Search for AprilTags
+// Priority 4: Search for AprilTags
         else if (searchEnabled) {
 
             turret.search();
 
         }
-// Priority 4: Hold position
+// Priority 5: Hold position
         else {
 
             turret.hold();
@@ -186,17 +302,36 @@ public class FeatureBotTeleOpRed extends OpMode {
         // --------------------------------
         // 4. TELEMETRY
         // --------------------------------
+        telemetry.addData("Shooter Velocity: ", frontShooterMotor.getVelocity());
+        telemetry.addData("Shooter", shouldIShoot);
 
         telemetry.addData("Alliance", "RED");
         telemetry.addData("Target TX", targetX == null ? "None" : targetX);
+        telemetry.addData("Pollen Seen", pollen.seesPollen());
 
         telemetry.addData("FL Power", frontLeftPower * driveScale);
         telemetry.addData("FR Power", frontRightPower * driveScale);
         telemetry.addData("BL Power", backLeftPower * driveScale);
         telemetry.addData("BR Power", backRightPower * driveScale);
 
+
+        if (py != null && py.length >= 8 && py[CLUSTER_ID] >= 0) {
+            telemetry.addData("Cluster", "%d  (%d/4 tags)", (int) py[CLUSTER_ID], (int) py[NUM_TAGS]);
+            telemetry.addData("Range (in)", "%.1f", py[RANGE]);
+            telemetry.addData("Bearing (+ left)", "%.2f°", py[BEARING]);
+            telemetry.addData("Height (in)", "%.1f", py[HEIGHT]);
+            telemetry.addData("Elevation", "%.2f°", py[ELEVATION]);
+            telemetry.addData("Sticker pitch", "%.1f°", py[STICKER_PITCH]);
+            telemetry.addData("Roll", "%.1f°  %s", py[ROLL],
+                    Math.abs(py[ROLL]) < 90 ? "right-side up" : "upside down");
+
+
+        } else {
+            telemetry.addLine("No cluster");
+        }
         telemetry.update();
     }
+
 
     @Override
     public void stop() {
@@ -209,5 +344,6 @@ public class FeatureBotTeleOpRed extends OpMode {
 
         // Stop turret
         turret.stop();
+        limelight.stop();
     }
 }
