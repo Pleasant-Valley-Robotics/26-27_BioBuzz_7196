@@ -22,8 +22,8 @@ public class TurretMechV2 {
     private static final boolean POSITIVE_POWER_MOVES_LEFT = false;
 
     // PD controller
-    private double kP = 0.006;
-    private double kD = 0.0007;
+    private double kP = 0.01200;
+    private double kD = 0.0006;
 
     private double goalX = 0;
     private double lastError = 0;

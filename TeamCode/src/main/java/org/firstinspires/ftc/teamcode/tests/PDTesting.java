@@ -55,6 +55,7 @@ public class PDTesting extends OpMode {
 
         // Motor modes
         frontLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
         frontRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         backLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         backRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -172,10 +173,10 @@ public class PDTesting extends OpMode {
 
         if (Math.abs(manualInput) > 0.08) {
             turret.manualControl(manualInput);
-        } else if (py != null && py.length >= 8 && py[0] >= 0) {
-            turret.update(py[3]);
         } else if (targetX != null) {
             turret.update(targetX);
+        } else if (py != null && py.length >= 8 && py[0] >= 0 && py[1] > 0) {
+            turret.update(py[3]);
         } else {
             turret.hold();
         }
