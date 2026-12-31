@@ -14,7 +14,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import org.firstinspires.ftc.teamcode.subsystems.TurretMechV2;
 import org.firstinspires.ftc.teamcode.subsystems.AprilTagTracker;
 
-@TeleOp(name = "Feature Bot Test Shooter", group = "Feature Bot")
+@TeleOp(name = "Test Teleop Thing (TTT)", group = "Feature Bot")
 public class TestTeleopThing extends OpMode {
 
     // Drivetrain motors
