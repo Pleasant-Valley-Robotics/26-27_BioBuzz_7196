@@ -25,6 +25,10 @@ public class PDTesting extends OpMode {
     private final TurretMechV2 turret = new TurretMechV2();
     private final AprilTagTracker tracker = new AprilTagTracker();
 
+    private static final int CLUSTER_PIPELINE = 3;
+    private static final double CAMERA_PITCH_DEG = 30.0;
+    private static final double RED = 2;
+
     // Edge detection state variables for tuning kP and kD
     private boolean dpadUpPrev = false;
     private boolean dpadDownPrev = false;
@@ -63,6 +67,10 @@ public class PDTesting extends OpMode {
 
         // Initialize Limelight and Turret
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        limelight.pipelineSwitch(CLUSTER_PIPELINE);
+        limelight.start();
+        limelight.updatePythonInputs(new double[] {1, RED, CAMERA_PITCH_DEG, 0, 0, 0, 0, 0});
+
         turret.init(hardwareMap, telemetry);
 
         // Set alliance for tracker (e.g. RED)
@@ -152,12 +160,20 @@ public class PDTesting extends OpMode {
         // 3. TURRET TRACKING & CONTROL
         // --------------------------------
         LLResult result = limelight.getLatestResult();
+        double[] py = (result != null) ? result.getPythonOutput() : null;
         Double targetX = tracker.getTargetX(result);
+
+        // Fallback to any fiducial result if alliance-filtered tracker returns null
+        if (targetX == null && result != null && result.isValid() && result.getFiducialResults() != null && !result.getFiducialResults().isEmpty()) {
+            targetX = result.getFiducialResults().get(0).getTargetXDegrees();
+        }
 
         double manualInput = gamepad2.right_stick_x;
 
         if (Math.abs(manualInput) > 0.08) {
             turret.manualControl(manualInput);
+        } else if (py != null && py.length >= 8 && py[0] >= 0) {
+            turret.update(py[3]);
         } else if (targetX != null) {
             turret.update(targetX);
         } else {
@@ -171,8 +187,13 @@ public class PDTesting extends OpMode {
         telemetry.addData("kP (Dpad Up/Down)", "%.5f", currentKP);
         telemetry.addData("kD (Dpad Right/Left)", "%.5f", currentKD);
         telemetry.addData("-----------------", "");
+        telemetry.addData("Limelight Valid", result != null && result.isValid());
+        telemetry.addData("Fiducial Count", result != null && result.getFiducialResults() != null ? result.getFiducialResults().size() : 0);
+        telemetry.addData("Python Bearing", py != null && py.length >= 8 && py[0] >= 0 ? py[3] : "None");
         telemetry.addData("Target TX", targetX == null ? "None" : targetX);
         telemetry.addData("Manual Override", Math.abs(manualInput) > 0.08);
+        telemetry.addData("Left Limit", turret.isLeftLimitPressed());
+        telemetry.addData("Right Limit", turret.isRightLimitPressed());
         telemetry.update();
     }
 

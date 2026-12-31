@@ -219,13 +219,22 @@ public class TurretMechV2 {
         telemetry.addData("Motor Power", power);
     }
 
+    // Limit switch getters
+    public boolean isLeftLimitPressed() {
+        return leftLimit != null && leftLimit.isPressed();
+    }
+
+    public boolean isRightLimitPressed() {
+        return rightLimit != null && rightLimit.isPressed();
+    }
+
     //STOP MOTOR
     public void hold() {
 
         resetTimer();
 
-        power = 0;
-        turret.setPower(0);
+        applySafePower(0);
+        telemetry.addData("Turret Status", "HOLDING");
     }
 
     // Stop turret when Opmode ends
