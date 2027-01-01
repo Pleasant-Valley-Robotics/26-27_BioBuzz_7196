@@ -39,7 +39,7 @@ public class FeatureBotAutoByEncoder extends LinearOpMode {
     static final double DRIVE_SPEED             = 0.6;
     static final double TURN_SPEED              = 0.5;
     static final double SHOOTER_VELOCITY        = 1700.0;  // Target velocity for shooter flywheels
-    
+
     @Override
     public void runOpMode() {
 
@@ -126,7 +126,7 @@ public class FeatureBotAutoByEncoder extends LinearOpMode {
             // 4. Activate the intake motor to push/collect balls
             telemetry.addData("Status", "Activating intake...");
             telemetry.update();
-            intakeMotor.setPower(1.0); // Run intake (adjust sign if it needs to reverse)
+            intakeMotor.setPower(0.5); // Run intake (adjust sign if it needs to reverse)
 
             // 5. Run everything for another 2.0 seconds to score all balls
             sleep(2000);
