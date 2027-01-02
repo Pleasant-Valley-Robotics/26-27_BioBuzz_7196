@@ -22,8 +22,8 @@ public class TurretMechV2 {
     private static final boolean POSITIVE_POWER_MOVES_LEFT = false;
 
     // PD controller
-    private double kP = 0.006;
-    private double kD = 0.0007;
+    private double kP = 0.01200;
+    private double kD = 0.0006;
 
     private double goalX = 0;
     private double lastError = 0;
@@ -219,13 +219,22 @@ public class TurretMechV2 {
         telemetry.addData("Motor Power", power);
     }
 
+    // Limit switch getters
+    public boolean isLeftLimitPressed() {
+        return leftLimit != null && leftLimit.isPressed();
+    }
+
+    public boolean isRightLimitPressed() {
+        return rightLimit != null && rightLimit.isPressed();
+    }
+
     //STOP MOTOR
     public void hold() {
 
         resetTimer();
 
-        power = 0;
-        turret.setPower(0);
+        applySafePower(0);
+        telemetry.addData("Turret Status", "HOLDING");
     }
 
     // Stop turret when Opmode ends

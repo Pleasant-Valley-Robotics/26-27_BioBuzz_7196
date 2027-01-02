@@ -29,8 +29,8 @@ public class FeatureBotTeleOpRed extends OpMode {
     Servo depollinator;
     boolean shouldIShoot = false;
     boolean didIShoot = false;
-    double pollenShooterVelocity = 1170;
-    double nectarShooterVelocity = 1250;
+    double pollenShooterVelocity = 1700;
+    double nectarShooterVelocity = 1700;
 
     //   boolean dpadUpChangeRecently = false;
  //   boolean dpadDownChangeRecently = false;
@@ -98,17 +98,17 @@ public class FeatureBotTeleOpRed extends OpMode {
         backRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         backShooterMotor = hardwareMap.get(DcMotorEx.class, "backShooterMotor");
-        backShooterMotor.setDirection(DcMotorEx.Direction.REVERSE);
+        backShooterMotor.setDirection(DcMotorEx.Direction.FORWARD);
         backShooterMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         backShooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         frontShooterMotor = hardwareMap.get(DcMotorEx.class, "frontShooterMotor");
-        frontShooterMotor.setDirection(DcMotorEx.Direction.REVERSE);
+        frontShooterMotor.setDirection(DcMotorEx.Direction.FORWARD);
         frontShooterMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         frontShooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         shooterServo = hardwareMap.get(CRServo.class, "shooterServo");
-        shooterServo.setDirection(DcMotorEx.Direction.REVERSE);
+        shooterServo.setDirection(DcMotorEx.Direction.FORWARD);
 
         depollinator = hardwareMap.get(Servo.class, "depollinator");
         depollinator.setPosition(0.0);
@@ -166,7 +166,7 @@ public class FeatureBotTeleOpRed extends OpMode {
         // 1. DRIVETRAIN CONTROL
         // --------------------------------
 
-        intakeMotor.setPower(gamepad2.left_stick_y);
+        intakeMotor.setPower(gamepad2.left_stick_y/1.2);
 
         double axial = -gamepad1.left_stick_y;
         double lateral = gamepad1.left_stick_x;
@@ -212,16 +212,24 @@ public class FeatureBotTeleOpRed extends OpMode {
         didIShoot = gamepad2.right_bumper;
 
         if (shouldIShoot) {
+            double targetVelocity;
             if(pollen.seesPollen()) {
-                frontShooterMotor.setVelocity(pollenShooterVelocity);
-                backShooterMotor.setVelocity(pollenShooterVelocity);
+                targetVelocity = pollenShooterVelocity;
 
             }
             else{
-                frontShooterMotor.setVelocity(nectarShooterVelocity);
-                backShooterMotor.setVelocity(nectarShooterVelocity);
+                targetVelocity = nectarShooterVelocity;
             }
-            shooterServo.setPower(0.75);
+            frontShooterMotor.setVelocity(targetVelocity);
+            backShooterMotor.setVelocity(targetVelocity);
+
+            // Spin feeder servo only when shooter motors reach ~90% speed
+            if (Math.abs(frontShooterMotor.getVelocity()) >= targetVelocity * 0.9 &&
+                    Math.abs(backShooterMotor.getVelocity()) >= targetVelocity * 0.9) {
+                shooterServo.setPower(0.75);
+            } else {
+                shooterServo.setPower(0.0);
+            }
 
         } else {
             frontShooterMotor.setVelocity(0.0);
@@ -256,8 +264,8 @@ public class FeatureBotTeleOpRed extends OpMode {
 //            pollenShooterVelocity = 100;
  //       }
         if(gamepad2.y){
-            depollinator.setPosition(-0.87);
-        };
+            depollinator.setPosition(0.87);
+        }
         if(gamepad2.a){
             depollinator.setPosition(0.0);
         }

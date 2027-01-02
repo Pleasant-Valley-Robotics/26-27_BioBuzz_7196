@@ -9,11 +9,12 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.subsystems.TurretMechV2;
 import org.firstinspires.ftc.teamcode.subsystems.AprilTagTracker;
 
-@TeleOp(name = "Feature Bot TeleOp RED", group = "Feature Bot")
+@TeleOp(name = "Test Teleop Thing (TTT)", group = "Feature Bot")
 public class TestTeleopThing extends OpMode {
 
     // Drivetrain motors
@@ -54,15 +55,15 @@ public class TestTeleopThing extends OpMode {
 //--------------------------------------------------------------------------------------------------
         //hw map for shooter
         backShooterMotor = hardwareMap.get(DcMotorEx.class, "backShooterMotor");
-        backShooterMotor.setDirection(DcMotorEx.Direction.REVERSE);
+        backShooterMotor.setDirection(DcMotorEx.Direction.FORWARD);
         backShooterMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
 
         frontShooterMotor = hardwareMap.get(DcMotorEx.class, "frontShooterMotor");
-        frontShooterMotor.setDirection(DcMotorEx.Direction.REVERSE);
+        frontShooterMotor.setDirection(DcMotorEx.Direction.FORWARD);
         frontShooterMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
 
         shooterServo = hardwareMap.get(CRServo.class, "shooterServo");
-        shooterServo.setDirection(DcMotorEx.Direction.REVERSE);
+        shooterServo.setDirection(DcMotorEx.Direction.FORWARD);
 //--------------------------------------------------------------------------------------------------
 
         this.telemetry = telemetry;
@@ -136,20 +137,13 @@ public class TestTeleopThing extends OpMode {
             frontShooterMotor.setVelocity(shooterVelocity);
             backShooterMotor.setVelocity(shooterVelocity);
 
-            if (shouldIShoot) {
-                frontShooterMotor.setVelocity(shooterVelocity);
-                backShooterMotor.setVelocity(shooterVelocity);
-
-                // Non-blocking check: Spin feeder servo when motors reach ~90% speed
-                if (Math.abs(frontShooterMotor.getVelocity()) >= shooterVelocity * 0.9 &&
-                        Math.abs(backShooterMotor.getVelocity()) >= shooterVelocity * 0.9) {
-                    shooterServo.setPower(0.75);
-                } else {
-                    shooterServo.setPower(0.0);
-                }
+            // Non-blocking check: Spin feeder servo when motors reach ~90% speed
+            if (Math.abs(frontShooterMotor.getVelocity()) >= shooterVelocity * 0.9 &&
+                    Math.abs(backShooterMotor.getVelocity()) >= shooterVelocity * 0.9) {
+                shooterServo.setPower(0.75);
+            } else {
+                shooterServo.setPower(0.0);
             }
-
-            shooterServo.setPower(0.75);
 
         } else {
             frontShooterMotor.setVelocity(0.0);
