@@ -13,7 +13,6 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.subsystems.TurretMechV2;
 import org.firstinspires.ftc.teamcode.subsystems.AprilTagTracker;
-import org.firstinspires.ftc.teamcode.subsystems.PollenDetector;
 
 @TeleOp(name = "Feature Bot TeleOp RED", group = "Feature Bot")
 public class FeatureBotTeleOpRed extends OpMode {
@@ -30,7 +29,7 @@ public class FeatureBotTeleOpRed extends OpMode {
     boolean shouldIShoot = false;
     boolean didIShoot = false;
     double pollenShooterVelocity = 1700;
-    double nectarShooterVelocity = 1700;
+
 
     //   boolean dpadUpChangeRecently = false;
  //   boolean dpadDownChangeRecently = false;
@@ -47,8 +46,7 @@ public class FeatureBotTeleOpRed extends OpMode {
     private AprilTagTracker tracker = new AprilTagTracker();
 
     // Webcam pollen (yellow) detector
-    private PollenDetector pollen = new PollenDetector();
-
+   
     // Initial drivetrain speed
     private final double driveScale = 0.75;
 
@@ -134,8 +132,6 @@ public class FeatureBotTeleOpRed extends OpMode {
         // Initialize turret
         turret.init(hardwareMap, telemetry);
 
-        // Initialize pollen detector (call only once)
-        pollen.init(hardwareMap);
 
         //initialize intake
         intakeMotor = hardwareMap.get(DcMotor.class, "intakeMotor");
@@ -212,20 +208,12 @@ public class FeatureBotTeleOpRed extends OpMode {
         didIShoot = gamepad2.right_bumper;
 
         if (shouldIShoot) {
-            double targetVelocity;
-            if(pollen.seesPollen()) {
-                targetVelocity = pollenShooterVelocity;
-
-            }
-            else{
-                targetVelocity = nectarShooterVelocity;
-            }
-            frontShooterMotor.setVelocity(targetVelocity);
-            backShooterMotor.setVelocity(targetVelocity);
+            frontShooterMotor.setVelocity(pollenShooterVelocity);
+            backShooterMotor.setVelocity(pollenShooterVelocity);
 
             // Spin feeder servo only when shooter motors reach ~90% speed
-            if (Math.abs(frontShooterMotor.getVelocity()) >= targetVelocity * 0.9 &&
-                    Math.abs(backShooterMotor.getVelocity()) >= targetVelocity * 0.9) {
+            if (Math.abs(frontShooterMotor.getVelocity()) >= pollenShooterVelocity * 0.9 &&
+                    Math.abs(backShooterMotor.getVelocity()) >= pollenShooterVelocity * 0.9) {
                 shooterServo.setPower(0.75);
             } else {
                 shooterServo.setPower(0.0);
@@ -328,7 +316,6 @@ public class FeatureBotTeleOpRed extends OpMode {
 
         telemetry.addData("Alliance", "RED");
         telemetry.addData("Target TX", targetX == null ? "None" : targetX);
-        telemetry.addData("Pollen Seen", pollen.seesPollen());
 
         telemetry.addData("FL Power", frontLeftPower * driveScale);
         telemetry.addData("FR Power", frontRightPower * driveScale);
